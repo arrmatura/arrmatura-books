@@ -159,10 +159,11 @@
         Mastered {accuracyPercent}% accuracy
       </div>
       <Btn type="primary" mode="outline" text="Clear Filters"
-        click="-> @service.clearFilters()" If="@service.filtersActive" />
-
-      <Btn type="primary" text="Retry" click="-> @service.restartQuiz()"
-        If="!@service.filtersActive" />
+        click="-> @service.clearFilters()" If="@service.filtersActive">
+        <Else>
+          <Btn type="primary" text="Retry" click="-> @service.restartQuiz()" />
+        </Else>
+      </Btn>
     </View>
   </Subcomponent>
 
