@@ -1,7 +1,7 @@
 <Component id="DocsTree">
   <Signature
     purpose="Docs file-tree navigator — renders nested dir/file structure and updates nav doc param on selection"
-    description="Walks `@bookIndex.nodes`, dispatching each entry to DocsTree.Dir or DocsTree.File by its `type`. Open state comes from `@bookIndex.openPath` and the persisted `@treeState`, so it needs a BookIndexTreeService mounted as Ref=&quot;bookIndex&quot; above it."
+    description="Walks `@bookIndex.nodes`, dispatching each entry to DocsTree.Dir or DocsTree.File by its `type`. Open state comes from `@bookIndex.openPath` and the persisted `@treeState`. It mounts its own BookIndexTreeService as Ref=&quot;bookIndex&quot;, from R.book, for the open document @docs.doc."
     group="Books" />
 
   <BookIndexTreeService Ref="bookIndex"

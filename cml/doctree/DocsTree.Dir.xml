@@ -1,43 +1,45 @@
 <Component id="DocsTree.Dir">
   <Signature
-    purpose="Collapsible directory node — icons toggle children; the name opens the folder's own index.md when it has one, otherwise toggles too"
+    purpose="Collapsible folder of the docs tree — the icons toggle its children; the name opens the folder's own index.md when it has one, otherwise toggles too"
+    description="Two buttons in a row, toggle and name. The toggle state is @treeState's, by the folder id; the children dispatch to DocsTree.Dir or DocsTree.File by their type."
     group="Books">
-    <Prop id="name" type="string" required="true" />
-    <Prop id="nodes" type="array" />
-    <Prop id="doc" type="string" description="Id of the folder's index.md, hidden from the children" />
-    <Prop id="open" type="boolean" description="Expanded state — stored toggle, or forced by the current document's path" />
+    <Prop id="id" type="string" required="true" description="Folder id: its path, docs-root-relative" />
+    <Prop id="name" type="string" required="true" description="Display name" />
+    <Prop id="nodes" type="array" description="Child nodes, shown while open" />
+    <Prop id="doc" type="string" description="Id of the folder's index.md, which the name opens; hidden from the children" />
+    <Prop id="open" type="boolean" description="Expanded: toggled in @treeState, or forced by the open document's path" />
   </Signature>
 
   <div class="mb-0.5">
-    <button
-      class="flex items-center gap-2 w-full text-left px-3 py-1.5 
-      cursor-pointer
-      rounded-md transition-colors
+    <div
+      class="flex items-center gap-2 w-full px-3 py-1.5 rounded-md transition-colors
       {open ? 'text-base-content' : 'text-base-content/60 '}
       hover:bg-base-200 hover:text-base-content/80">
-      <span class="flex items-center gap-2 shrink-0 cursor-pointer"
+      <button type="button" class="flex items-center gap-2 shrink-0 cursor-pointer"
+        aria-label="{name}" aria-expanded="{!!open}" title="{open ? 'Collapse' : 'Expand'}"
         click="-> @treeState.assign(id, !open)">
         <Icon icon="{open ? 'chevron-down' : 'chevron-right'}" size="13"
           class="shrink-0 transition-transform" />
         <Icon icon="{open ? 'folder-open' : 'folder'}" size="13" class="shrink-0 text-primary/50" />
-      </span>
+      </button>
 
       <Fragment If="doc">
         <Then>
-          <span class="flex-1 truncate cursor-pointer
+          <button type="button" class="flex-1 truncate text-left cursor-pointer
             {@browser.path ==  doc ? 'text-primary' : ''}"
             click="-> @browser.goto('/' + doc); @treeState.assign(id, true)">
             {name}
-          </span>
+          </button>
         </Then>
         <Else>
-          <span class="flex-1 truncate cursor-pointer"
+          <button type="button" class="flex-1 truncate text-left cursor-pointer"
+            aria-expanded="{!!open}"
             click="-> @treeState.assign(id, !open)">
             {name}
-          </span>
+          </button>
         </Else>
       </Fragment>
-    </button>
+    </div>
 
     <div class="pl-3 border-l border-base-300 ml-3.5 flex flex-col gap-0.5 mt-0.5"
       If="open">

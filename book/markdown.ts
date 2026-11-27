@@ -49,7 +49,7 @@ export function outsideFences(text: string, transform: (bare: string) => string 
   return out.join("\n");
 }
 
-/** The anchor a renderer generates for a heading. Mirrors check_links.slugify. */
+/** The anchor a renderer generates for a heading. Mirrors `slugify` in scripts/check-links.ts. */
 export function slugify(title: string): string {
   const text = title.replaceAll("*", "").replaceAll("`", "").trim().toLowerCase();
   return text.replace(UNSLUGGABLE_RE, "").replaceAll(" ", "-");

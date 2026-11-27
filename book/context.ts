@@ -56,7 +56,7 @@ export interface Site {
   docs: string; // src/docs, the markdown the book is made from
   build: string; // src/build
   metadata: Metadata;
-  coverPhoto: string; // package.json `book.coverPhoto`, default src/book/cover.png
+  coverPhoto: string; // package.json `book.coverPhoto`, default src/cover.png
   coverColors: CoverColors;
 }
 

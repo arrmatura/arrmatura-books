@@ -2,7 +2,7 @@
 // Validates glossary definition lists in a content repo's docs (see its CLAUDE.md). Run in the
 // content repo, as its `npm run check:glossary`:
 //
-//   git ls-files 'docs/*.md' | xargs bun ../arrmatura-books/scripts/check-glossary.ts
+//   git ls-files 'docs/*.md' | xargs bun ../../libs/arrmatura-books/scripts/check-glossary.ts
 //
 // A glossary entry is a markdown definition list entry (the extended syntax at
 // markdownguide.org/extended-syntax): a term alone on its line, the definition on the next line

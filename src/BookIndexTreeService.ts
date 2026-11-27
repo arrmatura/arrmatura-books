@@ -1,16 +1,15 @@
 import { WebClientService } from "arrmatura-web/core";
 import { cached } from "./sessionCache";
-import { ancestorDirIds, docIdOf, type SiteTreeResponse, scopeSiteTree, type TreeNode } from "./siteTree";
+import { ancestorDirIds, type SiteTreeResponse, scopeSiteTree, type TreeNode } from "./siteTree";
 
 /**
- * Loads a book's jsDelivr package listing (`indexUrl`, narrowed to `scope`) and answers questions
- * against it for the currently open document (`docId`): which folders to keep open, which
- * node a document id or a clicked link lands on.
+ * Loads a book's jsDelivr package listing (`indexUrl`, narrowed to `scope`) into a site tree,
+ * and tells which of its folders hold the currently open document (`docId`).
  */
 export class BookIndexTreeService extends WebClientService {
   loading = false;
   error = "";
-  /** Id of the currently open document — the base relative links resolve against. */
+  /** Id of the currently open document, whose folders `openPath` lists. */
   docId = "";
   /** Directory of the index this instance serves, as a path from the package root;
    * dropped from the node ids, so `"docs"` makes them docs-root-relative. */
@@ -38,30 +37,5 @@ export class BookIndexTreeService extends WebClientService {
    */
   getOpenPath(): Record<string, boolean> {
     return ancestorDirIds(this.docId);
-  }
-
-  /**
-   * Finds the node that opens a document id (docs-root-relative path, extension
-   * kept) — a file leaf, or the directory a hidden `index.md` was hoisted onto.
-   */
-  findNodeById(id: string, nodes = this.nodes): any {
-    return this.findNode((node) => docIdOf(node) === id, nodes);
-  }
-
-  /** Finds a node by file name alone — ambiguous across directories, so a last resort. */
-  findNodeByFileName(fileName: string, nodes = this.nodes): any {
-    return this.findNode((node) => docIdOf(node)?.split("/").at(-1) === fileName, nodes);
-  }
-
-  findNode(match: (node: TreeNode) => boolean, nodes = this.nodes): any {
-    for (const node of nodes || []) {
-      if (match(node)) return node;
-
-      if (node.nodes) {
-        const found = this.findNode(match, node.nodes);
-        if (found) return found;
-      }
-    }
-    return null;
   }
 }

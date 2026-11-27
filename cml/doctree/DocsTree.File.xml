@@ -1,26 +1,29 @@
 <Component id="DocsTree.File">
-  <Signature purpose="Clickable file leaf — highlights when its id matches nav doc param"
+  <Signature purpose="File leaf of the docs tree — a read toggle and a link to the document, highlighted while it is open"
+    description="Two buttons in a row: the square marks the file as read in @treeState; the name opens it through @browser and, on a phone, collapses the sidebar."
     group="Books">
-    <Prop id="id" type="string" required="true" />
-    <Prop id="name" type="string" required="true" />
+    <Prop id="id" type="string" required="true" description="Document id: its path, docs-root-relative" />
+    <Prop id="name" type="string" required="true" description="Display name" />
   </Signature>
 
-  <button
-    class="flex items-center gap-2 w-full text-left px-3 py-1 rounded-md transition-colors
-     {@browser.path == id ? 
-     'bg-primary/10 text-primary font-semibold' 
+  <div
+    class="flex items-center gap-2 w-full px-3 py-1 rounded-md transition-colors
+     {@browser.path == id ?
+     'bg-primary/10 text-primary font-semibold'
      : 'text-base-content/70 hover:bg-base-200 hover:text-base-content'}"
     >
-    <span class="truncate cursor-pointer {@treeState.data[id]?'text-success font-bold':''}"
+    <button type="button" class="shrink-0 cursor-pointer {@treeState.data[id]?'text-success font-bold':''}"
+      aria-label="Mark {name} as read" aria-pressed="{!!@treeState.data[id]}"
+      title="{@treeState.data[id] ? 'Marked as read' : 'Mark as read'}"
       click="-> @treeState.assign(id, !@treeState.data[id])"
       >
-      <Icon icon="{@treeState.data[id] ? 'square-check' : (icon ?? 'square')}" size="13"
+      <Icon icon="{@treeState.data[id] ? 'square-check' : 'square'}" size="13"
         class="shrink-0 opacity-50"
         />
-    </span>
-    <span class="flex-1 truncate cursor-pointer {@treeState.data[id]?'italic':''}"
+    </button>
+    <button type="button" class="flex-1 truncate text-left cursor-pointer {@treeState.data[id]?'italic':''}"
       click="-> @browser.goto('/'+id); @localStorage.collapsed = @browser.isMobile">
       {name}
-    </span>
-  </button>
+    </button>
+  </div>
 </Component>

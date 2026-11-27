@@ -1,8 +1,21 @@
 import { WebClientService } from "arrmatura-web/core";
 import { arrayShuffle } from "ultimus";
 
+type Answer = { id: string; isCorrect?: boolean };
+type Question = { id: string; topics?: string[]; tags?: string[]; answers: Answer[] };
+type AnswerStatus = "ok" | "fail";
+/** A question as the session shows it: with its recorded status and failure tally. */
+type RatedQuestion = Question & { status: AnswerStatus | null; failedCount: number };
+/** A source link of a question: a book document (`doc`, by its path) or any other URL. */
+type SourceLink = { type: string; ref: string };
+
 export class QuizService extends WebClientService {
-  quiz?: any[];
+  declare quiz: Question[] | null;
+  declare answerStatuses: Record<string, AnswerStatus>;
+  declare failedCounts: Record<string, number>;
+  declare shownAt: Record<string, number>;
+  declare filteredQuiz: RatedQuestion[] | null;
+  declare currentQuestion: RatedQuestion | null;
   quizIndex = 0;
   questionNumber = 0;
   attemptsCount = 0;
@@ -18,7 +31,7 @@ export class QuizService extends WebClientService {
     this.__defineStoredProperty("selectedTag", (v) => v ?? "");
 
     this.__defineCalculatedProperties({
-      "availableTopics(quiz)": (quiz: any[] | undefined) => {
+      "availableTopics(quiz)": (quiz: Question[] | null) => {
         const counts = new Map<string, number>();
         for (const q of quiz ?? []) {
           for (const t of q.topics?.filter(Boolean) ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
@@ -28,7 +41,7 @@ export class QuizService extends WebClientService {
           [...counts.keys()].sort().map((id) => ({ id, name: `${id} (${counts.get(id)})` })),
         );
       },
-      "availableTags(quiz)": (quiz: any[] | undefined) => {
+      "availableTags(quiz)": (quiz: Question[] | null) => {
         const counts = new Map<string, number>();
         for (const q of quiz ?? []) {
           for (const tag of q.tags?.filter(Boolean) ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
@@ -39,13 +52,13 @@ export class QuizService extends WebClientService {
         );
       },
       "filteredQuiz(quiz,selectedTopic,selectedTag,answerStatuses,failedCounts)": (
-        quiz: any[] | undefined,
+        quiz: Question[] | null,
         topic: string,
         tag: string,
-        statuses: Record<string, string>,
+        statuses: Record<string, AnswerStatus>,
         failedCounts: Record<string, number>,
-      ) => {
-        const enrich = (q: any) => ({
+      ): RatedQuestion[] => {
+        const enrich = (q: Question) => ({
           ...q,
           status: statuses[q.id] ?? null,
           failedCount: failedCounts[q.id] ?? 0,
@@ -54,14 +67,20 @@ export class QuizService extends WebClientService {
         const matched = all.filter((q) => (!topic || q.topics?.includes(topic)) && (!tag || q.tags?.includes(tag)));
         return matched.map(enrich);
       },
-      "currentQuestion(quizIndex,filteredQuiz)": (idx: number, quiz: any[] | undefined) => quiz?.[idx] ?? null,
-      "totalQuestions(filteredQuiz)": (quiz: any[] | undefined) => quiz?.length ?? 0,
-      "quizScore(answerStatuses,filteredQuiz)": (statuses: Record<string, string>, quiz: any[] | undefined) =>
-        (quiz ?? []).filter((q) => statuses[q.id] === "ok").length,
-      "answeredCount(answerStatuses,filteredQuiz)": (statuses: Record<string, string>, quiz: any[] | undefined) =>
-        (quiz ?? []).filter((q) => !!statuses[q.id]).length,
-      "failedCount(answerStatuses,filteredQuiz)": (statuses: Record<string, string>, quiz: any[] | undefined) =>
-        (quiz ?? []).filter((q) => statuses[q.id] === "fail").length,
+      "currentQuestion(quizIndex,filteredQuiz)": (idx: number, quiz: RatedQuestion[] | null) => quiz?.[idx] ?? null,
+      "totalQuestions(filteredQuiz)": (quiz: RatedQuestion[] | null) => quiz?.length ?? 0,
+      "quizScore(answerStatuses,filteredQuiz)": (
+        statuses: Record<string, AnswerStatus>,
+        quiz: RatedQuestion[] | null,
+      ) => (quiz ?? []).filter((q) => statuses[q.id] === "ok").length,
+      "answeredCount(answerStatuses,filteredQuiz)": (
+        statuses: Record<string, AnswerStatus>,
+        quiz: RatedQuestion[] | null,
+      ) => (quiz ?? []).filter((q) => !!statuses[q.id]).length,
+      "failedCount(answerStatuses,filteredQuiz)": (
+        statuses: Record<string, AnswerStatus>,
+        quiz: RatedQuestion[] | null,
+      ) => (quiz ?? []).filter((q) => statuses[q.id] === "fail").length,
       "masteredPercent(quizScore,totalQuestions)": (score: number, total: number) =>
         total ? Math.round((score / total) * 100) : 0,
       "failedPercent(failedCount,totalQuestions)": (failed: number, total: number) =>
@@ -76,12 +95,12 @@ export class QuizService extends WebClientService {
     this.nextQuestion();
   }
 
-  selectTopic(selectedTopic) {
+  selectTopic(selectedTopic: string) {
     this.up({ selectedTopic: selectedTopic === "**" ? "" : selectedTopic });
     this.resetFilteredSession();
   }
 
-  selectTag(selectedTag) {
+  selectTag(selectedTag: string) {
     this.up({ selectedTag: selectedTag === "**" ? "" : selectedTag });
     this.resetFilteredSession();
   }
@@ -104,22 +123,22 @@ export class QuizService extends WebClientService {
 
   selectAnswer(answerId: string) {
     if (this.selectedAnswerId) return;
-    const q = (this as any).currentQuestion;
+    const q = this.currentQuestion;
     if (!q) return;
-    const correct = q.answers.find((a: any) => a.id === answerId)?.isCorrect ?? false;
-    const statuses = (this as any).answerStatuses as Record<string, string>;
-    const failedCounts = (this as any).failedCounts as Record<string, number>;
+    const correct = q.answers.find((answer) => answer.id === answerId)?.isCorrect ?? false;
+    const statuses = this.answerStatuses;
+    const failedCounts = this.failedCounts;
     this.up({
       selectedAnswerId: answerId,
-      attemptsCount: (this.attemptsCount as number) + 1,
+      attemptsCount: this.attemptsCount + 1,
       answerStatuses: { ...statuses, [q.id]: correct ? "ok" : "fail" },
       failedCounts: correct ? failedCounts : { ...failedCounts, [q.id]: (failedCounts[q.id] ?? 0) + 1 },
     });
   }
 
   nextQuestion() {
-    const quiz: any[] = ((this as any).filteredQuiz as any[]) ?? [];
-    const statuses = (this as any).answerStatuses as Record<string, string>;
+    const quiz = this.filteredQuiz ?? [];
+    const statuses = this.answerStatuses;
 
     if (quiz.length && quiz.every((q) => statuses[q.id] === "ok")) {
       this.up({ quizDone: true, selectedAnswerId: null });
@@ -132,11 +151,11 @@ export class QuizService extends WebClientService {
     const prioritized = [...arrayShuffle(failed), ...arrayShuffle(unanswered), ...arrayShuffle(ok)];
 
     const COOLDOWN_MS = 60 * 60_000;
-    const shownAt = (this as any).shownAt as Record<string, number>;
+    const shownAt = this.shownAt;
     const now = Date.now();
-    const isCool = (q: any) => !shownAt[q.id] || now - shownAt[q.id] >= COOLDOWN_MS;
+    const isCool = (q: Question) => !shownAt[q.id] || now - shownAt[q.id] >= COOLDOWN_MS;
 
-    const current = quiz[this.quizIndex as number];
+    const current = quiz[this.quizIndex];
     const pool = prioritized.filter((q) => q !== current);
     const cooled = pool.filter(isCool);
     const candidates = cooled.length ? cooled : pool.length ? pool : prioritized;
@@ -145,7 +164,7 @@ export class QuizService extends WebClientService {
 
     this.up({
       quizIndex: quiz.indexOf(next),
-      questionNumber: (this.questionNumber as number) + 1,
+      questionNumber: this.questionNumber + 1,
       selectedAnswerId: null,
       shownAt: { ...shownAt, [next.id]: now },
     });
@@ -165,7 +184,7 @@ export class QuizService extends WebClientService {
     this.nextQuestion();
   }
 
-  openLink(src) {
+  openLink(src: SourceLink) {
     if (src.type === "doc") {
       // The book's doc is the url path; `@browser` routes on popstate, which pushState alone does not fire.
       window.history.pushState({}, "", `/${src.ref}`);

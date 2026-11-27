@@ -11,8 +11,8 @@
  *
  * Run in the content repo, as its `npm run book`:
  *
- *     bun ../arrmatura-books/book/build.ts          # both formats
- *     bun ../arrmatura-books/book/build.ts --pdf    # one format
+ *     bun ../../libs/arrmatura-books/book/build.ts          # both formats
+ *     bun ../../libs/arrmatura-books/book/build.ts --pdf    # one format
  *
  * The book takes its file name from package.json `name`: build/<name>.md, .epub, .pdf.
  */

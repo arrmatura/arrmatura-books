@@ -9,6 +9,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { ORDER_PREFIX_RE } from "../src/consts";
 import { relativePosix, type Site } from "./context";
 import {
   addHeadingIds,
@@ -76,7 +77,7 @@ export function titleFromName(docPath: string): string {
   if (stem.toLowerCase() === "index" && parts.length) stem = parts.pop() ?? stem;
   const words =
     stem
-      .replace(/^\d+[-_]/, "")
+      .replace(ORDER_PREFIX_RE, "")
       .split(/[-_\s]+/)
       .filter(Boolean)
       .join(" ") || stem;

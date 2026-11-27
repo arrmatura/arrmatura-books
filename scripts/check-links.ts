@@ -2,7 +2,7 @@
 // Validates relative links and heading anchors in a content repo's docs. Run in the content repo,
 // as its `npm run check:links`:
 //
-//   git ls-files 'docs/*.md' | xargs bun ../arrmatura-books/scripts/check-links.ts
+//   git ls-files 'docs/*.md' | xargs bun ../../libs/arrmatura-books/scripts/check-links.ts
 //
 // It reads the files it is given plus their link targets, so a broken link is caught when the
 // referring file is checked, not when only the renamed heading's file is.

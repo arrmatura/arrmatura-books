@@ -3,12 +3,6 @@ import { WebClientService } from "arrmatura-web/core";
 import type { XmlNode } from "ultimus";
 import { cached } from "./sessionCache";
 
-/** The GitHub repo a jsDelivr `gh` listing URL serves: `…/packages/gh/<owner>/<repo>@<ref>…`. */
-const repoUrlOf = (indexUrl: string) => {
-  const match = /\/gh\/([^/]+)\/([^/@?]+)/.exec(indexUrl ?? "");
-  return match ? `https://github.com/${match[1]}/${match[2]}` : "";
-};
-
 /**
  * Loads the currently selected document of a markdown docs corpus (`doc`, resolved
  * through `docUrl`). The site tree it belongs to is `BookIndexTreeService`'s.
@@ -22,13 +16,9 @@ export class DocsService extends WebClientService {
   #doc: string = "";
   #text: string = "";
   prefix: string = "Book";
-  key: string = "";
   declare progress: Record<string, boolean>;
   declare opened: Record<string, boolean>;
   declare expandedAll: boolean;
-  declare indexUrl: string;
-  /** Book store page; optional. */
-  declare store: string;
 
   constructor() {
     super();
@@ -36,10 +26,6 @@ export class DocsService extends WebClientService {
     this.__defineStoredProperty("progress", (v) => v ?? {});
     this.__defineStoredProperty("opened", (v) => v ?? {});
     this.__defineStoredProperty("expandedAll", (v) => v ?? false);
-  }
-
-  get repoUrl() {
-    return repoUrlOf(this.indexUrl);
   }
 
   toggleProgress(id: string) {

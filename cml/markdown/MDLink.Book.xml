@@ -1,6 +1,6 @@
 <Component id="MDLink.Book">
   <Signature purpose="Docs-site link that separates in-repo from external targets"
-    description="Docs-site override of the default MDLink: a link with a host opens in a new tab and is badged as external, while a link without one is resolved inside the site through BookIndexTreeService instead of leaving the page."
+    description="Docs-site override of the default MDLink: a link with a host opens in a new tab and is badged as external, while a link without one goes to its href as written, in place, through @browser."
     group="Books">
     <Prop id="href" type="string" description="Link target as written in the document" />
     <Prop id="text" type="string" description="Visible link label" />
@@ -16,10 +16,11 @@
       </a>
     </Then>
     <Else>
-      <b class="inline-block mx-1 px-1 link link-primary link-internal"
+      <a class="inline-block mx-1 px-1 font-bold link link-primary link-internal"
+        href="{href}"
         click="-> @browser.goto(href)">
         {text}
-      </b>
+      </a>
     </Else>
   </Fragment>
 </Component>

@@ -1,7 +1,7 @@
 /**
  * The cover: generated, not drawn.
  *
- * An SVG built from package.json `book` with book/cover.png across the bottom,
+ * An SVG built from package.json `book` with its cover photograph across the bottom,
  * rasterized by headless Chrome (raster.ts). Built rather than committed so the title,
  * subtitle and author printed on it cannot drift from the metadata pandoc sets inside
  * the book.
@@ -69,8 +69,9 @@ export function wrap(text: string, width: number): string[] {
   return lines;
 }
 
-/** The three characters XML markup cannot carry as text. */
-const escapeXml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+/** The characters XML markup cannot carry as text or inside a double-quoted attribute. */
+const escapeXml = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 /** One <text> element per line. SVG does no line breaking of its own. */
 function textLines(markup: string[], lines: string[], x: number, y: number, leading: number, cssClass: string): number {

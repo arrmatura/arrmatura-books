@@ -16,14 +16,24 @@ export {
 
 export const components = [...markdownComponents, ...devopsComponents, ...Object.values(registry)];
 
-export function launchBook({ components: customComponents = {}, ...resources }: any = {}) {
+/** What a book page passes: its own components (CML sources, classes), and every other key as a resource `R.<key>`. */
+type BookOptions = { components?: unknown; [resource: string]: unknown };
+
+declare global {
+  interface Window {
+    /** Set by this module, for a page that launches the book from an inline script. */
+    launchBook: typeof launchBook;
+    /** Set by the page before this module loads: launch at once, with no options. */
+    autoLoad?: boolean;
+  }
+}
+
+export function launchBook({ components: customComponents = [], ...resources }: BookOptions = {}) {
   launchPlatformApp({ components: [...components, customComponents], resources, functions: { glossaryDefinition } });
 }
 
-const win = window as unknown as { launchBook: unknown; autoLoad: boolean };
+window.launchBook = launchBook;
 
-win.launchBook = launchBook;
-
-if (win.autoLoad) {
+if (window.autoLoad) {
   launchBook();
 }
