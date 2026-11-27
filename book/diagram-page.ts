@@ -11,6 +11,7 @@
 import { components, layoutDiagram } from "arrmatura-markdown";
 import { launchWebApp } from "arrmatura-web/core";
 import { xmlParse } from "ultimus";
+import { errorMessage } from "./impl/errorMessage";
 
 const root = document.documentElement;
 
@@ -19,7 +20,7 @@ function problems(source: string): string {
   try {
     return layoutDiagram(xmlParse(source)).errors.join("\n");
   } catch (error) {
-    return `The diagram does not parse: ${(error as Error).message}`;
+    return `The diagram does not parse: ${errorMessage(error)}`;
   }
 }
 

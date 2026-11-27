@@ -11,6 +11,8 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { ORDER_PREFIX_RE } from "../src/consts";
 import { relativePosix, type Site } from "./context";
+import { errorMessage } from "./impl/errorMessage";
+import { splitFrontmatter } from "./impl/splitFrontmatter";
 import {
   addHeadingIds,
   closeVoidTags,
@@ -38,31 +40,19 @@ const LINK_RE = /(!?)\[([^\]]*)\]\(([^)\s]*)\)/g;
 const TITLE_RE = /^title:[ \t]*(.+?)[ \t]*$/m;
 const EXTERNAL_PREFIXES = ["http://", "https://", "mailto:", "ftp://"];
 
-export interface Document {
+export type Document = {
   path: string; // relative to the site's docs, posix
   title: string;
   body: string;
-}
+};
 
 /**
- * Return the frontmatter title and the body, dropping the frontmatter block.
- *
- * Tolerant: a file with no frontmatter, or frontmatter with no title, gives a null
- * title and leaves the caller to find one — see documentTitle. An unterminated block
- * still fails, because where the body starts is then a guess. A leading byte-order mark
- * and CRLF line endings are normalized away first: left in, they would hide the
- * frontmatter, and its YAML would print as body text.
+ * The `title:` of a frontmatter block, unquoted. Tolerant: no block, or a block with no
+ * title, gives null and leaves the caller to find one — see documentTitle.
  */
-export function splitFrontmatter(raw: string): { title: string | null; body: string } {
-  const text = raw.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-  if (!text.startsWith("---\n")) return { title: null, body: text };
-  const end = text.indexOf("\n---\n", 3);
-  if (end === -1) throw new Error("unterminated frontmatter");
-  const title = TITLE_RE.exec(text.slice(4, end + 1));
-  return {
-    title: title ? title[1].replace(/^(["'])(.*)\1$/, "$2") : null,
-    body: text.slice(end + "\n---\n".length).replace(/^\n+/, ""),
-  };
+function frontmatterTitle(frontmatter: string | null): string | null {
+  const title = TITLE_RE.exec(frontmatter ?? "");
+  return title ? title[1].replace(/^(["'])(.*)\1$/, "$2") : null;
 }
 
 /**
@@ -196,10 +186,10 @@ export function collectDocuments(site: Pick<Site, "docs">): Document[] {
     try {
       split = splitFrontmatter(fs.readFileSync(path.join(site.docs, docPath), "utf8"));
     } catch (error) {
-      throw new Error(`${docPath}: ${(error as Error).message}`);
+      throw new Error(`${docPath}: ${errorMessage(error)}`, { cause: error });
     }
     const body = setextToAtx(split.body);
-    const title = documentTitle(docPath, split.title, body);
+    const title = documentTitle(docPath, frontmatterTitle(split.frontmatter), body);
     return { path: docPath, title, body: ensureTitleHeading(title, body) };
   });
 }

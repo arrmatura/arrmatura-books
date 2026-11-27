@@ -1,6 +1,6 @@
 <Component id="MDLink.Book">
   <Signature purpose="Docs-site link that separates in-repo from external targets"
-    description="Docs-site override of the default MDLink: a link with a host opens in a new tab and is badged as external, while a link without one goes to its href as written, in place, through @browser."
+    description="Docs-site override of the default MDLink: a link with a host opens in a new tab and is badged as external; a link to another document (a `.md` path) is shown in place, through @browser; any other link, such as a file or an anchor, opens as the browser opens it."
     group="Books">
     <Prop id="href" type="string" description="Link target as written in the document" />
     <Prop id="text" type="string" description="Visible link label" />
@@ -9,18 +9,27 @@
   <Fragment If="host">
     <Then>
       <a class="inline-block mx-1 px-1 font-bold link link-primary link-external"
-        href="{href}" target="_blank" 
+        href="{href}" target="_blank"
         rel="noopener noreferrer">
         <span>{text}</span>
         <span class="ml-1 icon icon-external-link"></span>
       </a>
     </Then>
     <Else>
-      <a class="inline-block mx-1 px-1 font-bold link link-primary link-internal"
-        href="{href}"
-        click="-> @browser.goto(href)">
-        {text}
-      </a>
+      <Fragment If="{isDocHref(href)}">
+        <Then>
+          <a class="inline-block mx-1 px-1 font-bold link link-primary link-internal"
+            href="{href}"
+            click="-> @browser.goto(href)">
+            {text}
+          </a>
+        </Then>
+        <Else>
+          <a class="inline-block mx-1 px-1 font-bold link link-primary link-internal" href="{href}">
+            {text}
+          </a>
+        </Else>
+      </Fragment>
     </Else>
   </Fragment>
 </Component>

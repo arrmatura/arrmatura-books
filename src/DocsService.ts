@@ -74,6 +74,7 @@ export class DocsService extends WebClientService {
       };
       this.up({ mdKey, attrs, nodes: [document] });
     } catch (err) {
+      this.logError(err);
       this.up({ error: String(err), nodes: null });
     }
   }
@@ -92,7 +93,10 @@ export class DocsService extends WebClientService {
 
     cached(url, () => this.fetch(url))
       .then((text) => ({ text }))
-      .catch((err) => ({ error: String(err), text: "" }))
+      .catch((err) => {
+        this.logError(err);
+        return { error: String(err), text: "" };
+      })
       .then((patch) => {
         // prevent race-condition
         if (this.doc !== id) return;

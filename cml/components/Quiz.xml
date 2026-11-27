@@ -7,8 +7,7 @@
   </Signature>
   <QuizService Ref="service"
     name="{name||''}Quiz"
-    quiz="{data}"
-    activeDomain="{@browser.params.id || '1'}" />
+    quiz="{data}" />
 
   <Container class="">
 
@@ -16,7 +15,7 @@
       If="!@service.quizDone AND @service.totalQuestions == 0"
       align="center"
       class="my-12 gap-3 py-12">
-      <div class="text-4xl opacity-40">🔍</div>
+      <Icon icon="search" size="4xl" class="opacity-40" />
       <div class="text-base text-base-content/70">No Match</div>
       <Btn type="primary" mode="outline" text="Clear Filters"
         click="-> @service.clearFilters()" />
@@ -32,7 +31,7 @@
 
     <Fragment If="!@service.quizDone AND @service.currentQuestion">
 
-      <Connector trigger="1" change="-> @service.nextQuestion()" />
+      <Connector trigger="1" change="-> @service.start()" />
 
       <View class="mb-6 gap-2">
         <Bar justify="between" align="center">
@@ -99,18 +98,6 @@
       <Badge If="data.failedCount" type="warning" mode="soft" size="sm"
         text="failed {data.failedCount}×" />
     </Bar>
-    <!-- <Bar If="data.links.length" wrap="true" class="gap-1.5 mt-1">
-      <Quiz-Link Each="s of data.links" Props="{s}" />
-    </Bar> -->
-  </Subcomponent>
-
-  <Subcomponent id="Link">
-    <Btn size="xs" mode="ghost"
-      title="{(type=='doc'?'📄 ':'🌐 ') + (quote || ref)}"
-      alt="{ref}"
-      class="font-mono"
-      click="-> @service.openLink(objectFrom('type', type, 'ref', ref))" />
-
   </Subcomponent>
 
   <Subcomponent id="Answer">
@@ -125,21 +112,21 @@
     </Signature>
 
     <div
-      class="flex flex-row items-start gap-3 p-4 rounded-xl border border-base-300 cursor-pointer hover:bg-base-300 transition-colors 
+      class="flex flex-col rounded-xl border border-base-300 hover:bg-base-300 transition-colors
       {selectedId AND isCorrect ? 'answer--correct' : ''}
       {selectedId AND !isCorrect AND id == selectedId ? 'answer--wrong' : ''}
-      "
-      click="-> @service.selectAnswer(id)">
-      <Badge mode="outline" size="sm" text="{id}" class="font-mono shrink-0 mt-0.5" />
-      <View class="flex-1 gap-1">
-        <div class="text-sm">{text}</div>
-        <div class="text-xs text-error"
-          If="selectedId AND !isCorrect AND id == selectedId">{hint||'wrong'}</div>
-        <div class="text-xs text-success"
-          If="selectedId AND isCorrect">
-          <MarkdownView text="{explanation}" />
-        </div>
-      </View>
+      ">
+      <button type="button" class="flex flex-row items-start gap-3 p-4 text-left cursor-pointer"
+        click="-> @service.selectAnswer(id)">
+        <span class="badge badge-outline badge-sm font-mono shrink-0 mt-0.5">{id}</span>
+        <span class="text-sm">{text}</span>
+      </button>
+      <div class="px-4 pb-4 text-xs text-error"
+        If="selectedId AND !isCorrect AND id == selectedId">{hint||'wrong'}</div>
+      <div class="px-4 pb-4 text-xs text-success"
+        If="selectedId AND isCorrect">
+        <MarkdownView text="{explanation}" />
+      </div>
     </div>
   </Subcomponent>
 
@@ -148,11 +135,11 @@
       <Prop id="score" type="number" required="true" />
       <Prop id="total" type="number" required="true" />
       <Prop id="attempts" type="number" required="true" />
-      <Prop id="accuracy" type="number" required="true" />
+      <Prop id="accuracyPercent" type="number" required="true" />
     </Signature>
 
     <View align="center" class="mb-10 gap-4 py-12">
-      <div class="text-5xl">🎯</div>
+      <Icon icon="target" size="5xl" />
       <div class="text-4xl font-bold">{score} / {total}</div>
       <div class="text-base text-base-content/80">Complete</div>
       <div class="text-sm text-base-content/60">

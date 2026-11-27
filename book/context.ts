@@ -32,25 +32,25 @@ export const DIAGRAM_PAGE = path.join(BOOK_DIR, "diagram-page.ts");
 export const CONTENT = path.join(ROOT, "book", "content.ts");
 
 /** The cover's palette. package.json `book.coverColors` overrides any of them. */
-export interface CoverColors {
+export type CoverColors = {
   paper: string;
   ink: string;
   muted: string;
   accent: string;
-}
+};
 
 export const COVER_COLORS: CoverColors = { paper: "#0A1017", ink: "#F4F7FA", muted: "#8FA3B3", accent: "#4FD8E4" };
 
 /** Pandoc's metadata for the book: package.json `book` but `coverPhoto` and `coverColors`, over its `author`, `copyright` and `description`. */
-export interface Metadata {
+export type Metadata = {
   title: string;
   subtitle?: string;
   author?: string;
   [field: string]: unknown; // language, rights, description, subject, identifier: pandoc's own
-}
+};
 
 /** The book: where its markdown comes from and where its outputs go. All paths absolute. */
-export interface Site {
+export type Site = {
   name: string; // package.json `name`; names the outputs
   src: string; // the content repo root
   docs: string; // src/docs, the markdown the book is made from
@@ -58,7 +58,7 @@ export interface Site {
   metadata: Metadata;
   coverPhoto: string; // package.json `book.coverPhoto`, default src/cover.png
   coverColors: CoverColors;
-}
+};
 
 export const warn = (message: string) => console.error(message);
 

@@ -5,18 +5,18 @@ import { ORDER_PREFIX_RE } from "./consts";
  * tree, so `name` is a single path segment and a directory carries its children:
  * `https://data.jsdelivr.com/v1/packages/gh/<owner>/<repo>@<version>?structure=tree`
  */
-export interface SiteTreeEntry {
+export type SiteTreeEntry = {
   type: "file" | "directory";
   name: string;
   /** Directories only. */
   files?: SiteTreeEntry[];
-}
+};
 
-export interface SiteTreeResponse {
+export type SiteTreeResponse = {
   files?: SiteTreeEntry[];
-}
+};
 
-export interface TreeNode {
+export type TreeNode = {
   id: string;
   name: string;
   type: "dir" | "file";
@@ -24,7 +24,7 @@ export interface TreeNode {
   nodes?: TreeNode[];
   /** Directories only: id of the `index.md` this folder stands for, hoisted out of `nodes`. */
   doc?: string;
-}
+};
 
 const INDEX_FILE = "index.md";
 

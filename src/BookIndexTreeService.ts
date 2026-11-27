@@ -7,8 +7,6 @@ import { ancestorDirIds, type SiteTreeResponse, scopeSiteTree, type TreeNode } f
  * and tells which of its folders hold the currently open document (`docId`).
  */
 export class BookIndexTreeService extends WebClientService {
-  loading = false;
-  error = "";
   /** Id of the currently open document, whose folders `openPath` lists. */
   docId = "";
   /** Directory of the index this instance serves, as a path from the package root;
@@ -17,15 +15,13 @@ export class BookIndexTreeService extends WebClientService {
   /** Top-level nodes of the scoped site tree. */
   nodes: TreeNode[] = [];
 
+  /** Loads the tree; a failure is logged and shown as `error`. */
   set indexUrl(url: string) {
     if (!url) return;
-    this.up({ loading: true, error: "" });
-    cached(url, () => this.fetchJson<SiteTreeResponse>(url))
-      .then((data) => ({ nodes: scopeSiteTree(data, this.scope) }))
-      .catch((err) => ({ error: String(err) }))
-      .then((patch) => {
-        this.up({ ...patch, loading: false });
-      });
+    this.track(async () => {
+      const index = await cached(url, () => this.fetchJson<SiteTreeResponse>(url));
+      return { nodes: scopeSiteTree(index, this.scope) };
+    });
   }
 
   /**

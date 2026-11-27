@@ -16,6 +16,7 @@ import { pathToFileURL } from "node:url";
 import * as esbuild from "esbuild";
 import { getEsbuildOptions } from "proton/getEsbuildOptions";
 import { DIAGRAM_PAGE, DIAGRAMS, ROOT, relativePosix, SITE_CSS, warn } from "./context";
+import { errorMessage } from "./impl/errorMessage";
 import { CHROME, dumpDom, screenshot } from "./raster";
 
 // Scale 3 is legible in print without being heavy.
@@ -135,7 +136,7 @@ async function bundleDiagramPage(outdir: string): Promise<string | null> {
     );
     return path.join(outdir, "page.js");
   } catch (error) {
-    warn(`  warning: the diagram page did not bundle, so diagrams stay as code blocks\n${(error as Error).message}`);
+    warn(`  warning: the diagram page did not bundle, so diagrams stay as code blocks\n${errorMessage(error)}`);
     return null;
   }
 }

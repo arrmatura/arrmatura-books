@@ -22,11 +22,12 @@
 // human judgement and are deliberately not checked here.
 
 import { readFileSync } from "node:fs";
+import { fencedLines } from "../book/impl/fencedLines";
+import { aliases } from "./impl/aliases";
 import { splitLines } from "./utils/splitLines";
 
 const DEFINITION_RE = /^:\s+(?<definition>.*)$/;
 const HEADING_RE = /^(?<level>#{1,6})\s+(?<title>.+?)\s*$/;
-const FENCE_RE = /^\s*(```|~~~)/;
 // A term is a bare line of prose. Anything opening a block of its own — a list item, a quote, a
 // table row, a heading, an indented code line — is not one.
 const NOT_A_TERM_RE = /^(\s|[-*+>|#]|\p{Nd}+\.)/u;
@@ -38,13 +39,6 @@ const MAX_TERMS_PER_LIST = 12;
 
 type Row = { term: string; definition: string; line: number };
 type Finding = { line: number; message: string; note?: boolean };
-
-/** Singular and plural spellings a definition might use to refer to `term`. */
-function aliases(term: string): string[] {
-  if (term.endsWith("ies")) return [term, `${term.slice(0, -3)}y`];
-  if (term.endsWith("s")) return [term, term.slice(0, -1)];
-  return term.endsWith("y") ? [term, `${term}s`, `${term.slice(0, -1)}ies`] : [term, `${term}s`];
-}
 
 /** Drops the inline markup that is not prose. */
 const stripMarkup = (definition: string) =>
@@ -61,9 +55,9 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
  */
 export function parse(text: string): { rows: Row[]; findings: Finding[] } {
   const lines = splitLines(text);
+  const fenced = fencedLines(lines);
   const rows: Row[] = [];
   const findings: Finding[] = [];
-  let fence: string | null = null;
   let run = 0;
   let index = 0;
 
@@ -89,14 +83,7 @@ export function parse(text: string): { rows: Row[]; findings: Finding[] } {
   while (index < lines.length) {
     const line = lines[index].trimEnd();
 
-    const fenceMatch = FENCE_RE.exec(line);
-    if (fenceMatch) {
-      const marker = fenceMatch[1];
-      fence = fence === marker ? null : (fence ?? marker);
-      index++;
-      continue;
-    }
-    if (fence) {
+    if (fenced[index]) {
       index++;
       continue;
     }
@@ -215,7 +202,7 @@ function checkFile(path: string): { errors: string[]; notes: string[] } {
     else seen.set(term, line);
   }
 
-  // Map every spelling of every defined term back to its canonical term.
+  // Map every spelling of every defined term, singular and plural, back to its canonical term.
   const lookup = new Map<string, string>();
   for (const term of seen.keys()) {
     for (const form of aliases(term)) {

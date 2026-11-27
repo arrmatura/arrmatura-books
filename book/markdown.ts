@@ -1,14 +1,18 @@
 /**
- * Line-level markdown transforms, each aware of fenced code blocks.
+ * Line-level markdown transforms, each aware of fenced code blocks (see impl/fencedLines.ts).
  *
  * None of these knows about files or sites: they take text and return text, which is
  * what lets assemble.ts apply them one document at a time.
  */
 
-const FENCE_RE = /^\s*(`{3,}|~{3,})/;
+import { fencedLines } from "./impl/fencedLines";
+import { outsideFences } from "./impl/outsideFences";
+import { slugify } from "./impl/slugify";
+
+export { outsideFences, slugify };
+
 const HEADING_RE = /^(#{1,6})(\s+\S.*)$/;
 const VOID_TAG_RE = /<(br|hr|wbr|img)((?:\s[^>]*?)?)\s*\/?>/gi;
-const UNSLUGGABLE_RE = /[^\p{L}\p{N}_\- ]/gu;
 const THEMATIC_BREAK_RE = /^ {0,3}-{3,}[ \t]*$/;
 const EXPLICIT_ID_RE = /\{#([^}\s]+)[^}]*\}\s*$/;
 // A raw block rather than a bare \clearpage line: the explicit syntax needs no
@@ -22,55 +26,15 @@ const SETEXT_UNDERLINE_RE = /^ {0,3}(=+|-+)[ \t]*$/;
 // the text of a setext heading.
 const NOT_HEADING_TEXT_RE = /^(\s{4,}|\s*$|\s*[#>|<]|\s*[-*+]\s|\s*\d+[.)]\s|\s*[-*_=](\s*[-*_=]){2,}\s*$)/;
 
-type Fence = string | null;
-
-/** Walk the fence state one line forward. Returns whether the line was a fence. */
-function fenceStep(fence: Fence, bare: string): [boolean, Fence] {
-  const match = FENCE_RE.exec(bare);
-  if (!match) return [false, fence];
-  const marker = match[1][0];
-  return [true, fence === null ? marker : fence === marker ? null : fence];
-}
-
-/** Apply `transform` to every line outside fenced code; a null drops the line. */
-export function outsideFences(text: string, transform: (bare: string) => string | null): string {
-  let fence: Fence = null;
-  const out: string[] = [];
-  for (const bare of text.split("\n")) {
-    let isFence: boolean;
-    [isFence, fence] = fenceStep(fence, bare);
-    if (isFence || fence !== null) {
-      out.push(bare);
-      continue;
-    }
-    const line = transform(bare);
-    if (line !== null) out.push(line);
-  }
-  return out.join("\n");
-}
-
-/** The anchor a renderer generates for a heading. Mirrors `slugify` in scripts/check-links.ts. */
-export function slugify(title: string): string {
-  const text = title.replaceAll("*", "").replaceAll("`", "").trim().toLowerCase();
-  return text.replace(UNSLUGGABLE_RE, "").replaceAll(" ", "-");
-}
-
 /** Demote every ATX heading by `by` levels, ignoring fenced code blocks. */
 export function shiftHeadings(text: string, by = 1): string {
-  let fence: Fence = null;
-  return text
-    .split("\n")
-    .map((bare) => {
-      let isFence: boolean;
-      [isFence, fence] = fenceStep(fence, bare);
-      if (isFence) return bare;
-      const heading = fence === null ? HEADING_RE.exec(bare) : null;
-      if (!heading) return bare;
-      const level = heading[1].length + by;
-      if (level > 6) throw new Error(`heading would exceed level 6: ${JSON.stringify(bare)}`);
-      return "#".repeat(level) + heading[2];
-    })
-    .join("\n");
+  return outsideFences(text, (bare) => {
+    const heading = HEADING_RE.exec(bare);
+    if (!heading) return bare;
+    const level = heading[1].length + by;
+    if (level > 6) throw new Error(`heading would exceed level 6: ${JSON.stringify(bare)}`);
+    return "#".repeat(level) + heading[2];
+  });
 }
 
 /**
@@ -83,15 +47,13 @@ export function shiftHeadings(text: string, by = 1): string {
  */
 export function setextToAtx(text: string): string {
   const lines = text.split("\n");
+  const fenced = fencedLines(lines);
   const out: string[] = [];
-  let fence: Fence = null;
   for (let i = 0; i < lines.length; i++) {
     const bare = lines[i];
-    let isFence: boolean;
-    [isFence, fence] = fenceStep(fence, bare);
-    const underline = SETEXT_UNDERLINE_RE.exec(lines[i + 1] ?? "");
+    const underline = fenced[i + 1] ? null : SETEXT_UNDERLINE_RE.exec(lines[i + 1] ?? "");
     const blankBefore = i === 0 || lines[i - 1].trim() === "";
-    if (!isFence && fence === null && underline && blankBefore && !NOT_HEADING_TEXT_RE.test(bare)) {
+    if (!fenced[i] && underline && blankBefore && !NOT_HEADING_TEXT_RE.test(bare)) {
       out.push(`${underline[1][0] === "=" ? "#" : "##"} ${bare.trim()}`);
       i++;
       continue;
@@ -103,11 +65,10 @@ export function setextToAtx(text: string): string {
 
 /** The text of the first level-1 heading outside fenced code, or null if there is none. */
 export function topHeading(body: string): string | null {
-  let fence: Fence = null;
-  for (const bare of body.split("\n")) {
-    let isFence: boolean;
-    [isFence, fence] = fenceStep(fence, bare);
-    if (isFence || fence !== null) continue;
+  const lines = body.split("\n");
+  const fenced = fencedLines(lines);
+  for (const [i, bare] of lines.entries()) {
+    if (fenced[i]) continue;
     const heading = HEADING_RE.exec(bare);
     if (heading && heading[1].length === 1) return heading[2].replace(/\s+#+\s*$/, "").trim();
   }
@@ -125,18 +86,11 @@ export function topHeading(body: string): string | null {
  * HTML, and a ```svg fence is XML, where a bare `<br>` would not parse.
  */
 export function closeVoidTags(text: string): string {
-  let fence: Fence = null;
-  return text
-    .split("\n")
-    .map((bare) => {
-      let isFence: boolean;
-      [isFence, fence] = fenceStep(fence, bare);
-      if (isFence || fence !== null) return bare;
-      // trimEnd: the attribute group absorbs the space in `<br />`, which would
-      // otherwise come back out as `<br />` rather than a uniform `<br/>`.
-      return bare.replace(VOID_TAG_RE, (_, tag: string, attributes: string) => `<${tag}${attributes.trimEnd()}/>`);
-    })
-    .join("\n");
+  // trimEnd: the attribute group absorbs the space in `<br />`, which would
+  // otherwise come back out as `<br />` rather than a uniform `<br/>`.
+  return outsideFences(text, (bare) =>
+    bare.replace(VOID_TAG_RE, (_, tag: string, attributes: string) => `<${tag}${attributes.trimEnd()}/>`),
+  );
 }
 
 /**
@@ -148,19 +102,12 @@ export function closeVoidTags(text: string): string {
  * only a warning. Code is skipped: `[^a-z]` there is a regex, not a note.
  */
 export function scopeFootnotes(text: string, prefix: string): string {
-  let fence: Fence = null;
-  return text
-    .split("\n")
-    .map((bare) => {
-      let isFence: boolean;
-      [isFence, fence] = fenceStep(fence, bare);
-      if (isFence || fence !== null) return bare;
-      return bare
-        .split(INLINE_CODE_RE)
-        .map((part, i) => (i % 2 ? part : part.replace(FOOTNOTE_RE, `[^${prefix}--$1]`)))
-        .join("");
-    })
-    .join("\n");
+  return outsideFences(text, (bare) =>
+    bare
+      .split(INLINE_CODE_RE)
+      .map((part, i) => (i % 2 ? part : part.replace(FOOTNOTE_RE, `[^${prefix}--$1]`)))
+      .join(""),
+  );
 }
 
 /**
@@ -172,16 +119,7 @@ export function scopeFootnotes(text: string, prefix: string): string {
  * zero exit code. '***' is only ever a horizontal rule.
  */
 export function normalizeThematicBreaks(text: string): string {
-  let fence: Fence = null;
-  return text
-    .split("\n")
-    .map((bare) => {
-      let isFence: boolean;
-      [isFence, fence] = fenceStep(fence, bare);
-      if (isFence) return bare;
-      return fence === null && THEMATIC_BREAK_RE.test(bare) ? "***" : bare;
-    })
-    .join("\n");
+  return outsideFences(text, (bare) => (THEMATIC_BREAK_RE.test(bare) ? "***" : bare));
 }
 
 /**
@@ -192,24 +130,17 @@ export function normalizeThematicBreaks(text: string): string {
  * Practices' repeat across chapters and a renderer would silently renumber them.
  */
 export function addHeadingIds(text: string, documentAnchor: string): string {
-  let fence: Fence = null;
   const seen = new Map<string, number>();
-  return text
-    .split("\n")
-    .map((bare) => {
-      let isFence: boolean;
-      [isFence, fence] = fenceStep(fence, bare);
-      if (isFence) return bare;
-      const heading = fence === null ? HEADING_RE.exec(bare) : null;
-      if (!heading) return bare;
-      const [, hashes, textPart] = heading;
-      let anchor = hashes.length === 1 ? documentAnchor : `${documentAnchor}--${slugify(textPart)}`;
-      const repeats = seen.get(anchor) ?? 0;
-      seen.set(anchor, repeats + 1);
-      if (repeats) anchor = `${anchor}-${repeats}`;
-      return `${hashes}${textPart.trimEnd()} {#${anchor}}`;
-    })
-    .join("\n");
+  return outsideFences(text, (bare) => {
+    const heading = HEADING_RE.exec(bare);
+    if (!heading) return bare;
+    const [, hashes, textPart] = heading;
+    let anchor = hashes.length === 1 ? documentAnchor : `${documentAnchor}--${slugify(textPart)}`;
+    const repeats = seen.get(anchor) ?? 0;
+    seen.set(anchor, repeats + 1);
+    if (repeats) anchor = `${anchor}-${repeats}`;
+    return `${hashes}${textPart.trimEnd()} {#${anchor}}`;
+  });
 }
 
 /**
@@ -230,12 +161,10 @@ export function startOnANewPage(body: string): string {
 export function duplicateAnchors(markdown: string): string[] {
   const seen = new Map<string, number>();
   const duplicates: string[] = [];
-  let fence: Fence = null;
-  for (const line of markdown.split("\n")) {
-    let isFence: boolean;
-    [isFence, fence] = fenceStep(fence, line);
-    if (isFence) continue;
-    const heading = fence === null ? HEADING_RE.exec(line) : null;
+  const lines = markdown.split("\n");
+  const fenced = fencedLines(lines);
+  for (const [i, line] of lines.entries()) {
+    const heading = fenced[i] ? null : HEADING_RE.exec(line);
     if (!heading) continue;
     const explicit = EXPLICIT_ID_RE.exec(heading[2]);
     const slug = explicit ? explicit[1] : slugify(heading[2]);

@@ -35,9 +35,10 @@ All paths are relative to the content repo root.
 | File | Concern |
 | --- | --- |
 | `build.ts` | CLI, flags, the `ContentModel` hook, building the book |
-| `context.ts` | `ROOT`, `BUILD`, `DIAGRAMS`, `SITE_CSS`, the `Site` interface, `resolveSite()`, shared helpers |
+| `context.ts` | `ROOT`, `BUILD`, `DIAGRAMS`, `SITE_CSS`, the `Site` type, `resolveSite()`, shared helpers |
 | `assemble.ts` | frontmatter, titles, link rewriting, document anchors, reading order |
 | `markdown.ts` | line transforms that skip fenced code: setext to ATX, heading ids and levels, breaks, void tags |
+| `impl/` | what the book and the `scripts/` checks share, so they read markdown alike: `fencedLines` and `outsideFences` (CommonMark fences), `slugify` (GitHub's anchors), `splitFrontmatter`; and `errorMessage`, `namesMissingFont` |
 | `diagrams.ts` | ```` ```svg ```` extraction, the diagram pages and their Chrome runs |
 | `diagram-page.ts` | browser entry, bundled per run: draws one diagram with the markdown kit |
 | `raster.ts` | headless Chrome: screenshot a page, dump its DOM, rasterize an SVG |
@@ -194,5 +195,6 @@ which breaks between any two characters, cannot be used: it fails on the `\^{}` 
 writes for a caret.
 
 The PDF sets `Times New Roman` with `Menlo` for code, the fonts verified to cover the
-box-drawing characters diagrams use. If either is missing, the PDF still builds, with
-those glyphs dropped and a warning.
+box-drawing characters diagrams use. If xelatex reports either missing, the PDF is built
+again without them, with those glyphs dropped and a warning; any other failure fails the
+build at once.

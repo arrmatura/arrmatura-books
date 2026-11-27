@@ -12,7 +12,9 @@ import { type ChildProcess, spawn } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { pathToFileURL } from "node:url";
+import { delay } from "ultimus";
 import { ROOT, warn } from "./context";
+import { errorMessage } from "./impl/errorMessage";
 
 export const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
@@ -55,8 +57,6 @@ export function svgSize(markup: string): [number, number] {
   throw new Error("svg declares neither a pixel size nor a viewBox");
 }
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
 /**
  * Wait until `file` has been written and has stopped growing. True if it was.
  *
@@ -68,7 +68,7 @@ async function settled(file: string, child: ChildProcess): Promise<boolean> {
   const deadline = Date.now() + RASTER_TIMEOUT_MS;
   let previous = -1;
   while (Date.now() < deadline) {
-    await sleep(RASTER_POLL_MS);
+    await delay(RASTER_POLL_MS);
     if (!fs.existsSync(file)) {
       if (child.exitCode !== null) return false; // chrome gave up before writing anything
       continue;
@@ -91,12 +91,12 @@ const chromeArgs = (profile: string) => [
 ];
 
 /** How a page is shot: its window in CSS pixels, the device scale, the profile, any extra flags. */
-export interface Shot {
+export type Shot = {
   size: [number, number];
   scale: number;
   profile: string;
   args?: string[];
-}
+};
 
 /**
  * Screenshot the page at `url` with headless Chrome. True if the image was written.
@@ -170,7 +170,7 @@ export async function rasterizeSvg(svg: string, destination: string, profile: st
   try {
     size = svgSize(fs.readFileSync(svg, "utf8"));
   } catch (error) {
-    warn(`  warning: cannot size ${path.basename(svg)}: ${(error as Error).message}`);
+    warn(`  warning: cannot size ${path.basename(svg)}: ${errorMessage(error)}`);
     return false;
   }
   return screenshot(pathToFileURL(svg).href, destination, { size, scale: RASTER_SCALE, profile });

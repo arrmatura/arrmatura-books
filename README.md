@@ -67,14 +67,17 @@ its template. `Attribution`, the bar under the sidebar tree, is empty until the 
 and its `DocsTree.Dir` children read `@bookIndex.openPath` by that literal name. A page that
 overrides `DocsTree` keeps that Ref, or the folders of the open document stay collapsed.
 
-**A relative link goes to its href as written.** `MDLink.Book` hands a link without a host to
-`@browser.goto` unchanged; a link with a host opens in a new tab.
+**Only a `.md` link stays in the app.** `MDLink.Book` hands a link to another document (a path
+ending in `.md`, before any `?` or `#`) to `@browser.goto` unchanged; any other link without a host,
+such as `../files/x.pdf` or `#anchor`, is a plain anchor the browser follows itself; a link with a
+host opens in a new tab. The test is `isDocHref`, which `launchBook` registers: a page that launches
+the kit's components another way registers it too.
 
 ## Development
 
 ```bash
 npm run build:codegen  # registry.ts — generated, never hand-edited
 npm run build          # the bundle in dist/, as the package `esbuild` config names it
-npm run test           # bun test: <dir>/test/<Name>.test.ts beside the pure code
+npm run test           # bun test: <dir>/test/<Name>.test.ts beside the code; templates render in happy-dom (test-setup.ts)
 npm run gates          # typecheck + lint + test
 ```

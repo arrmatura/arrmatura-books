@@ -25,6 +25,7 @@ import { assemble, collectDocuments, type Document } from "./assemble";
 import { CONTENT, DIAGRAMS, resolveSite, type Site, warn } from "./context";
 import { buildCover } from "./cover";
 import { resolveDiagrams } from "./diagrams";
+import { errorMessage } from "./impl/errorMessage";
 import { duplicateAnchors } from "./markdown";
 import { render, verifyAnchors } from "./render";
 
@@ -34,11 +35,11 @@ const USAGE = `usage: npm run book -- [--epub] [--pdf] [--markdown]
   --pdf        build the PDF only
   --markdown   assemble build/<name>.md and stop`;
 
-interface Options {
+type Options = {
   epub: boolean;
   pdf: boolean;
   markdownOnly: boolean;
-}
+};
 
 /**
  * How the content repo's docs become one document, and what its book adds to pandoc.
@@ -47,12 +48,12 @@ interface Options {
  * app tokens, a part per scope — exports any of these from `book/content.ts`, and the
  * rest stay the kit's.
  */
-export interface ContentModel {
+export type ContentModel = {
   collectDocuments(site: Site): Document[];
   assemble(documents: Document[], site: Site): string;
   /** After the kit's arguments for that format: a repeated flag wins, a `-V header-includes=` adds. */
   pandocArgs(target: "epub" | "pdf"): string[];
-}
+};
 
 async function loadContentModel(): Promise<ContentModel> {
   const own: Partial<ContentModel> = fs.existsSync(CONTENT) ? await import(pathToFileURL(CONTENT).href) : {};
@@ -138,7 +139,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
     await buildSite(resolveSite(), options, await loadContentModel());
     return 0;
   } catch (error) {
-    console.error(`  error: ${(error as Error).message}`);
+    console.error(`  error: ${errorMessage(error)}`);
     return 1;
   }
 }

@@ -9,60 +9,22 @@
 
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
+import { fencedLines } from "../book/impl/fencedLines";
+import { slugify } from "../book/impl/slugify";
 import { splitLines } from "./utils/splitLines";
 
 const LINK_RE = /(?<bang>!?)\[(?<text>[^[\]]*)\]\((?<target>[^()]*)\)/g;
 const EXTERNAL_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const HEADING_RE = /^(?<level>#{1,6})\s+(?<title>.+?)\s*$/;
-const INLINE_LINK_RE = /!?\[(?<text>[^[\]]*)\]\([^()]*\)/g;
-// Python's `\w`: any letter, number or underscore.
-const UNSLUGGABLE_RE = /[^\p{L}\p{N}_\- ]/gu;
-const FENCE_RE = /^ {0,3}(?<marker>`{3,}|~{3,})\s*(?<info>.*)$/;
 
 const anchorCache = new Map<string, string[]>();
 
-/**
- * Every line outside a fenced code block, with its 1-based number.
- *
- * Several docs show markdown samples containing '#' lines and bracket syntax; those are neither
- * headings nor links. A fence closes only on a marker of the same character that is at least as
- * long as the one that opened it, so a '~~~' inside a '```' block is ordinary content.
- */
-function* proseLines(text: string): Generator<[number, string]> {
-  let fence: string | null = null;
-  for (const [index, line] of splitLines(text).entries()) {
-    const match = FENCE_RE.exec(line);
-    if (fence === null) {
-      if (match) {
-        fence = match.groups?.marker as string;
-        continue;
-      }
-    } else {
-      const marker = match?.groups?.marker;
-      const closes = marker && marker[0] === fence[0] && marker.length >= fence.length && !match?.groups?.info.trim();
-      if (closes) fence = null;
-      continue;
-    }
-    yield [index + 1, line];
-  }
+/** Every line outside a fenced code block (see `fencedLines`), with its 1-based number. */
+function proseLines(text: string): [number, string][] {
+  const lines = splitLines(text);
+  const fenced = fencedLines(lines);
+  return lines.map((line, index): [number, string] => [index + 1, line]).filter((_, index) => !fenced[index]);
 }
-
-/** Drops the markup a renderer would not put in the heading's text. */
-const stripInlineMarkdown = (title: string) =>
-  title
-    .replace(INLINE_LINK_RE, (_, text) => text)
-    .replace(/\*/g, "")
-    .replace(/`/g, "");
-
-/**
- * The anchor GitHub generates for a heading.
- *
- * Lowercase the text, drop every character that is not a word character, a space, or a hyphen,
- * then replace spaces with hyphens. Dropping a character leaves the spaces around it behind, so
- * 'Violations & Smells' becomes 'violations--smells'.
- */
-const slugify = (title: string) =>
-  stripInlineMarkdown(title).trim().toLowerCase().replace(UNSLUGGABLE_RE, "").replace(/ /g, "-");
 
 /**
  * Every anchor a reader can jump to in `path`, in document order.

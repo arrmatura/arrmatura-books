@@ -24,13 +24,13 @@
     <State id="failedPercent" type="number" description="Failed share of the whole set" />
     <State id="accuracyPercent" type="number" description="Correct share of what was answered" />
     <Method id="selectAnswer" args="answerId" description="Records the answer; ignored once the question is answered" />
+    <Method id="start" description="Picks the session's first question; a no-op once one is shown" />
     <Method id="nextQuestion" description="Moves to the next question by priority and cooldown" />
     <Method id="selectTopic" args="topic" description="Sets the topic filter and restarts the session" />
     <Method id="selectTag" args="tag" description="Sets the tag filter and restarts the session" />
     <Method id="clearFilters" description="Drops both filters and restarts the session" />
     <Method id="resetFilteredSession" description="Restarts the session, keeping the recorded progress" />
     <Method id="restartQuiz" description="Clears all progress and starts over" />
-    <Method id="openLink" args="src" description="Follows a source link: in-app for a doc, a new tab otherwise" />
   </Signature>
   <p class="error">Service QuizService is not imported</p>
 </Component>

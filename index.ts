@@ -3,6 +3,7 @@ import { launchPlatformApp } from "arrmatura-web";
 import { components as devopsComponents } from "arrmatura-web/hot";
 import * as registry from "./registry";
 import { glossaryDefinition } from "./src/glossary";
+import { isDocHref } from "./src/impl/isDocHref";
 
 export { launchPlatformApp } from "arrmatura-web";
 export {
@@ -29,7 +30,11 @@ declare global {
 }
 
 export function launchBook({ components: customComponents = [], ...resources }: BookOptions = {}) {
-  launchPlatformApp({ components: [...components, customComponents], resources, functions: { glossaryDefinition } });
+  launchPlatformApp({
+    components: [...components, customComponents],
+    resources,
+    functions: { glossaryDefinition, isDocHref },
+  });
 }
 
 window.launchBook = launchBook;

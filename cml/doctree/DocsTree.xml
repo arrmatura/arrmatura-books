@@ -1,12 +1,15 @@
 <Component id="DocsTree">
   <Signature
     purpose="Docs file-tree navigator — renders nested dir/file structure and updates nav doc param on selection"
-    description="Walks `@bookIndex.nodes`, dispatching each entry to DocsTree.Dir or DocsTree.File by its `type`. Open state comes from `@bookIndex.openPath` and the persisted `@treeState`. It mounts its own BookIndexTreeService as Ref=&quot;bookIndex&quot;, from R.book, for the open document @docs.doc."
+    description="Walks `@bookIndex.nodes`, dispatching each entry to DocsTree.Dir or DocsTree.File by its `type`. Open state comes from `@bookIndex.openPath` and the persisted `@treeState`. While the index loads it shows a spinner, and why it failed if it did. It mounts its own BookIndexTreeService as Ref=&quot;bookIndex&quot;, from R.book, for the open document @docs.doc."
     group="Books" />
 
   <BookIndexTreeService Ref="bookIndex"
     Props="{R.book}"
     docId="{@docs.doc}" />
+
+  <Loading If="@bookIndex.loading" size="sm" class="m-2 text-base-content/50" title="Loading the contents" />
+  <ErrorMessage If="@bookIndex.error" error="{@bookIndex.error}" class="m-2" />
 
   <nav class="flex flex-col text-sm select-none">
     <Dynamic As="DocsTree.{capitalize(item.type)}" Props="{item}"

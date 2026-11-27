@@ -5,49 +5,46 @@
 //   git ls-files 'docs/*.md' | xargs bun ../../libs/arrmatura-books/scripts/check-okf-frontmatter.ts
 
 import { readFileSync } from "node:fs";
+import { errorMessage } from "../book/impl/errorMessage";
+import { fencedLines } from "../book/impl/fencedLines";
+import { splitFrontmatter } from "../book/impl/splitFrontmatter";
 import { splitLines } from "./utils/splitLines";
 
 const REQUIRED_FIELDS = ["type", "title", "description", "tags"];
 const BANNED_FIELDS = ["sources", "generated", "verified", "status"];
-const FRONTMATTER_RE = /^---\n([\s\S]*?)\n---\n/;
 const TAG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const FENCE_RE = /^\s*(`{3,}|~{3,})/;
 
-/** The frontmatter fields and the offset where the body starts, or null without a block. */
-function parseFrontmatter(text: string): { fields: Record<string, string>; after: number } | null {
-  const match = FRONTMATTER_RE.exec(text);
-  if (!match) return null;
+/** The top-level `key: value` fields of a frontmatter block, comments and blank lines skipped. */
+function parseFields(frontmatter: string): Record<string, string> {
   const fields: Record<string, string> = {};
-  for (const line of splitLines(match[1])) {
+  for (const line of splitLines(frontmatter)) {
     if (!line.trim() || line.trim().startsWith("#")) continue;
     const colon = line.indexOf(":");
     if (colon < 0) continue;
     fields[line.slice(0, colon).trim()] = line.slice(colon + 1).trim();
   }
-  return { fields, after: match[0].length };
+  return fields;
 }
 
-/** The first level-1 heading in the body outside a code fence, or null. */
-function findH1(text: string, after: number): string | null {
-  let fence: string | null = null;
-  for (const line of splitLines(text.slice(after))) {
-    const match = FENCE_RE.exec(line);
-    if (match) {
-      const marker = match[1][0];
-      fence = fence === null ? marker : fence === marker ? null : fence;
-      continue;
-    }
-    if (fence === null && line.startsWith("# ")) return line.slice(2).trim();
-  }
-  return null;
+/** The first level-1 heading in `body` outside a code fence, or null. */
+function findH1(body: string): string | null {
+  const lines = splitLines(body);
+  const fenced = fencedLines(lines);
+  const h1 = lines.find((line, index) => !fenced[index] && line.startsWith("# "));
+  return h1 === undefined ? null : h1.slice(2).trim();
 }
 
 function checkFile(path: string): string[] {
-  const text = readFileSync(path, "utf8");
-  const frontmatter = parseFrontmatter(text);
-  if (!frontmatter) return [`${path}: missing OKF frontmatter block (must start with '---' ... '---')`];
+  let split: ReturnType<typeof splitFrontmatter>;
+  try {
+    split = splitFrontmatter(readFileSync(path, "utf8"));
+  } catch (error) {
+    return [`${path}: ${errorMessage(error)}`];
+  }
+  const { frontmatter, body } = split;
+  if (frontmatter === null) return [`${path}: missing OKF frontmatter block (must start with '---' ... '---')`];
 
-  const { fields, after } = frontmatter;
+  const fields = parseFields(frontmatter);
   const errors: string[] = [];
 
   for (const field of REQUIRED_FIELDS) {
@@ -86,7 +83,7 @@ function checkFile(path: string): string[] {
     errors.push(`${path}: 'title' must not be quoted, the quotes would print in the heading: ${title}`);
   }
 
-  const h1 = findH1(text, after);
+  const h1 = findH1(body);
   if (h1 !== null) errors.push(`${path}: H1 '${h1}' found; the frontmatter title is the heading, drop the H1`);
 
   return errors;

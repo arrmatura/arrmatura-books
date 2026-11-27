@@ -12,6 +12,7 @@ import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { CODE_BREAKS, EPUB_CSS, ROOT, type Site, TABLE_RULES, TABLE_WIDTHS, warn } from "./context";
+import { namesMissingFont } from "./impl/namesMissingFont";
 
 // A bare '---' in the book is a horizontal rule, never metadata.
 // normalizeThematicBreaks removes the other readings; this removes the one it cannot.
@@ -101,8 +102,8 @@ const PDF_HEADER_INCLUDES =
 
 // The book uses box-drawing characters for diagrams and a few maths symbols in
 // prose. TeX's default Latin Modern has none of them, so the PDF needs fonts that
-// do. These two are present on macOS; if either is missing the PDF still builds,
-// with glyphs dropped.
+// do. These two are present on macOS; if either is missing the PDF is built again
+// without them, with glyphs dropped. Any other failure fails the build at once.
 const PDF_MAIN_FONT = "Times New Roman";
 const PDF_MONO_FONT = "Menlo";
 
@@ -229,7 +230,17 @@ export function render(
     // PDF_HEADER_INCLUDES in the preamble rather than replacing it.
     if (cover) args.push("-V", pdfCoverInclude(cover));
     const fonts = ["-V", `mainfont=${PDF_MAIN_FONT}`, "-V", `monofont=${PDF_MONO_FONT}`];
-    if (spawnSync("pandoc", [...args, ...fonts], { cwd: ROOT, stdio: "inherit" }).status === 0) return;
+    // stderr is captured to tell a missing font from any other failure, then passed on.
+    const withFonts = spawnSync("pandoc", [...args, ...fonts], {
+      cwd: ROOT,
+      stdio: ["inherit", "inherit", "pipe"],
+      encoding: "utf8",
+      maxBuffer: Infinity,
+    });
+    process.stderr.write(withFonts.stderr ?? "");
+    if (withFonts.error) throw withFonts.error;
+    if (withFonts.status === 0) return;
+    if (!namesMissingFont(withFonts.stderr)) throw new Error(`pandoc exited with status ${withFonts.status}`);
     warn(
       `  warning: ${PDF_MAIN_FONT}/${PDF_MONO_FONT} unavailable, falling back to the TeX default; ` +
         "diagram characters will be missing",

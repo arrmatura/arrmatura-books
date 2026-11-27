@@ -31,13 +31,12 @@
         <a href="/">
           <Bar
             class="text-xs font-semibold text-base-content/40 uppercase tracking-wider px-1">
-            <img class="w-8 h-8" If="{R.app.logo}" src="{R.app.logo}" />
-            <!-- <span>{R.app.name|capitalize}</span> -->
+            <img class="w-8 h-8" If="{R.app.logo}" src="{R.app.logo}" alt="{R.app.name}" />
           </Bar>
         </a>
       </Bar>
       <div class="flex h-4 w-4
-      {@docs.loading?'loading loading-spinner loading-xs text-base-content/50':''}">
+      {@docs.loading?'loading loading-spinner loading-xs text-base-content/50':''}" aria-hidden="true">
       </div>
       <div id="docHeader" class="flex flex-row flex-1 items-center h-full overflow-hidden"></div>
       <Controls/>
@@ -68,7 +67,7 @@
           If="@docs.error"
           error="@docs.error"
           class="m-4 truncate"
-          close2="-> @docs.error=false" />
+          close="-> @docs.error = ''" />
 
         <Fragment
           If="{!@docs.loading}">
