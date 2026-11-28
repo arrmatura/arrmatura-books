@@ -24,13 +24,14 @@
   },
   "scripts": {
     "build": "npx --yes npm-run-all --parallel build:*",
-    "build:ts": "proton build",
-    "build:codegen": "proton index-modules",
-    "gates": "npx --yes npm-run-all --parallel typecheck lint test",
+    "build:ts": "arrmatura-web build",
+    "build:codegen": "arrmatura-support index-modules",
+    "check:deps": "arrmatura-support check-deps",
+    "gates": "npx --yes npm-run-all --parallel check:deps typecheck lint test",
     "lint": "biome check .",
     "test": "bun test",
     "typecheck": "tsc",
-    "release": "proton release"
+    "release": "arrmatura-support release"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
@@ -40,7 +41,7 @@
     "@types/bun": "^1.4.4",
     "arrmatura-markdown": "file:../arrmatura-markdown",
     "arrmatura-web": "file:../arrmatura-web",
-    "proton": "file:../proton",
+    "arrmatura-support": "file:../arrmatura-support",
     "ultimus": "file:../ultimus"
   }
 }

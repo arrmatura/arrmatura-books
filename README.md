@@ -55,7 +55,7 @@ stylesheet or relaunches the app in place. It follows `/__hot` of the page's own
 site runs in its `npm start`:
 
 ```bash
-proton serve --hot
+arrmatura-web serve --hot
 ```
 
 A page overrides any component with a `<script type="application/cml" id="<Component>">` holding
