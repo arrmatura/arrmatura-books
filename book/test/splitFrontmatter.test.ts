@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { splitFrontmatter } from "../impl/splitFrontmatter";
+import { splitFrontmatter } from "../splitFrontmatter";
 
 describe("splitFrontmatter", () => {
   test("the block's YAML and the body after it, leading blank lines dropped", () => {

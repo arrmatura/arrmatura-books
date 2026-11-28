@@ -14,7 +14,7 @@ import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import { delay } from "ultimus";
 import { ROOT, warn } from "./context";
-import { errorMessage } from "./impl/errorMessage";
+import { errorMessage } from "./errorMessage";
 
 export const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { slugify } from "../impl/slugify";
+import { slugify } from "../slugify";
 
 describe("slugify", () => {
   test("a link in a heading keeps only its text, as GitHub's anchor does", () => {

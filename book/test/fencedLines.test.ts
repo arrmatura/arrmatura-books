@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fencedLines } from "../impl/fencedLines";
+import { fencedLines } from "../fencedLines";
 import { shiftHeadings, topHeading } from "../markdown";
 
 const lines = (text: string) => text.split("\n");

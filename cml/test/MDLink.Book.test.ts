@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { WebClientService } from "arrmatura-web/core";
-import { isDocHref } from "../../src/impl/isDocHref";
+import { isDocHref } from "../../src/isDocHref";
 import { cmlOf, render, settle } from "./render";
 
 /** Records where `@browser.goto` was sent. */

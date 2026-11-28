@@ -3,7 +3,7 @@ import { launchPlatformApp } from "arrmatura-web";
 import { components as devopsComponents } from "arrmatura-web/hot";
 import * as registry from "./registry";
 import { glossaryDefinition } from "./src/glossary";
-import { isDocHref } from "./src/impl/isDocHref";
+import { isDocHref } from "./src/isDocHref";
 
 export { launchPlatformApp } from "arrmatura-web";
 export {

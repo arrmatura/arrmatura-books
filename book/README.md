@@ -38,7 +38,8 @@ All paths are relative to the content repo root.
 | `context.ts` | `ROOT`, `BUILD`, `DIAGRAMS`, `SITE_CSS`, the `Site` type, `resolveSite()`, shared helpers |
 | `assemble.ts` | frontmatter, titles, link rewriting, document anchors, reading order |
 | `markdown.ts` | line transforms that skip fenced code: setext to ATX, heading ids and levels, breaks, void tags |
-| `impl/` | what the book and the `scripts/` checks share, so they read markdown alike: `fencedLines` and `outsideFences` (CommonMark fences), `slugify` (GitHub's anchors), `splitFrontmatter`; and `errorMessage`, `namesMissingFont` |
+| `fencedLines.ts`, `slugify.ts`, `splitFrontmatter.ts`, `errorMessage.ts` | what the book and the `scripts/` checks share, so they read markdown alike: CommonMark fences, GitHub's anchors, frontmatter, error text |
+| `impl/` | helpers only the book uses: `outsideFences` (skips CommonMark fences), `namesMissingFont` |
 | `diagrams.ts` | ```` ```svg ```` extraction, the diagram pages and their Chrome runs |
 | `diagram-page.ts` | browser entry, bundled per run: draws one diagram with the markdown kit |
 | `raster.ts` | headless Chrome: screenshot a page, dump its DOM, rasterize an SVG |

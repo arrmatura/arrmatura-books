@@ -22,7 +22,7 @@
 // human judgement and are deliberately not checked here.
 
 import { readFileSync } from "node:fs";
-import { fencedLines } from "../book/impl/fencedLines";
+import { fencedLines } from "../book/fencedLines";
 import { aliases } from "./impl/aliases";
 import { splitLines } from "./utils/splitLines";
 

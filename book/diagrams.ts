@@ -16,7 +16,7 @@ import { pathToFileURL } from "node:url";
 import { getEsbuildOptions } from "arrmatura-web/getEsbuildOptions";
 import * as esbuild from "esbuild";
 import { DIAGRAM_PAGE, DIAGRAMS, ROOT, relativePosix, SITE_CSS, warn } from "./context";
-import { errorMessage } from "./impl/errorMessage";
+import { errorMessage } from "./errorMessage";
 import { CHROME, dumpDom, screenshot } from "./raster";
 
 // Scale 3 is legible in print without being heavy.

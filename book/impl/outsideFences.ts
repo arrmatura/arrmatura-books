@@ -1,4 +1,4 @@
-import { fencedLines } from "./fencedLines";
+import { fencedLines } from "../fencedLines";
 
 /** Apply `transform` to every line of `text` outside fenced code (see `fencedLines`); a null drops the line. */
 export function outsideFences(text: string, transform: (bare: string) => string | null): string {

@@ -11,8 +11,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { ORDER_PREFIX_RE } from "../src/consts";
 import { relativePosix, type Site } from "./context";
-import { errorMessage } from "./impl/errorMessage";
-import { splitFrontmatter } from "./impl/splitFrontmatter";
+import { errorMessage } from "./errorMessage";
 import {
   addHeadingIds,
   closeVoidTags,
@@ -24,6 +23,7 @@ import {
   startOnANewPage,
   topHeading,
 } from "./markdown";
+import { splitFrontmatter } from "./splitFrontmatter";
 
 // Files at the root of the docs that are about the repository rather than in the book:
 // the content rulebook, and a hand-written index the rendered table of contents

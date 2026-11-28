@@ -9,8 +9,8 @@
 
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
-import { fencedLines } from "../book/impl/fencedLines";
-import { slugify } from "../book/impl/slugify";
+import { fencedLines } from "../book/fencedLines";
+import { slugify } from "../book/slugify";
 import { splitLines } from "./utils/splitLines";
 
 const LINK_RE = /(?<bang>!?)\[(?<text>[^[\]]*)\]\((?<target>[^()]*)\)/g;

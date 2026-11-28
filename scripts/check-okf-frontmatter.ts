@@ -5,9 +5,9 @@
 //   git ls-files 'docs/*.md' | xargs bun ../../libs/arrmatura-books/scripts/check-okf-frontmatter.ts
 
 import { readFileSync } from "node:fs";
-import { errorMessage } from "../book/impl/errorMessage";
-import { fencedLines } from "../book/impl/fencedLines";
-import { splitFrontmatter } from "../book/impl/splitFrontmatter";
+import { errorMessage } from "../book/errorMessage";
+import { fencedLines } from "../book/fencedLines";
+import { splitFrontmatter } from "../book/splitFrontmatter";
 import { splitLines } from "./utils/splitLines";
 
 const REQUIRED_FIELDS = ["type", "title", "description", "tags"];

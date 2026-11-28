@@ -11,7 +11,7 @@
 import { components, layoutDiagram } from "arrmatura-markdown";
 import { launchWebApp } from "arrmatura-web/core";
 import { xmlParse } from "ultimus";
-import { errorMessage } from "./impl/errorMessage";
+import { errorMessage } from "./errorMessage";
 
 const root = document.documentElement;
 

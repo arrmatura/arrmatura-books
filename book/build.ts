@@ -25,7 +25,7 @@ import { assemble, collectDocuments, type Document } from "./assemble";
 import { CONTENT, DIAGRAMS, resolveSite, type Site, warn } from "./context";
 import { buildCover } from "./cover";
 import { resolveDiagrams } from "./diagrams";
-import { errorMessage } from "./impl/errorMessage";
+import { errorMessage } from "./errorMessage";
 import { duplicateAnchors } from "./markdown";
 import { render, verifyAnchors } from "./render";
 

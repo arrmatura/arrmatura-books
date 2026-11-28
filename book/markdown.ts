@@ -5,9 +5,9 @@
  * what lets assemble.ts apply them one document at a time.
  */
 
-import { fencedLines } from "./impl/fencedLines";
+import { fencedLines } from "./fencedLines";
 import { outsideFences } from "./impl/outsideFences";
-import { slugify } from "./impl/slugify";
+import { slugify } from "./slugify";
 
 export { outsideFences, slugify };
 

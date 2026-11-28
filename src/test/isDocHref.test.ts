@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isDocHref } from "../impl/isDocHref";
+import { isDocHref } from "../isDocHref";
 
 describe("isDocHref", () => {
   test("a relative or rooted markdown path is a document, with or without an anchor", () => {
