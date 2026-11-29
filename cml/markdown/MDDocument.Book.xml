@@ -1,12 +1,12 @@
 <Component id="MDDocument.Book">
   <Signature purpose="Docs-site frame of a rendered markdown document"
-    description="Docs-site override of the default MDDocument: puts the document's name into the docHeader portal of the app bar, then renders its blocks. The props are the document's frontmatter."
+    description="Docs-site override of the default MDDocument: puts the document's name into the docHeader portal of the app bar, then renders its blocks, with DocOutline aside on a wide screen in the classic view. The props are the document's frontmatter."
     group="Books">
     <Prop id="name" type="string" description="Frontmatter name; shown in the header, before title" />
     <Prop id="title" type="string" description="Frontmatter title; shown when there is no name, else the app's name" />
     <Slot name="default" description="Rendered block nodes of the document" />
   </Signature>
-  <article class="md-document overflow-hidden">
+  <article class="md-document">
     <div portal="docHeader"
       class="flex flex-1  items-center gap-3 px-2 py-3">
       <span
@@ -15,8 +15,12 @@
       </span>
     </div>
 
-    <div class="py-4">
-      <Slot />
+    <div class="flex gap-10">
+      <div class="flex-1 min-w-0 py-4">
+        <Slot />
+      </div>
+      <DocOutline If="{@docs.view != 'roadmap'}"
+        class="hidden xl:block w-56 shrink-0 sticky top-4 self-start py-4" />
     </div>
   </article>
 </Component>

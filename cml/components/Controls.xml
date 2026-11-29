@@ -1,5 +1,9 @@
 <Component id="Controls">
   <ShowTimeSpent/>
+  <IBtn icon="{@docs.view == 'roadmap' ? 'file-text' : 'map'}" size="sm"
+    title="{@docs.view == 'roadmap' ? 'Classic view' : 'Roadmap view'}"
+    pressed="{@docs.view == 'roadmap'}"
+    click="-> @docs.toggleView()" />
   <IBtn icon="chevrons-down" size="sm" title="Expand all"
     click="-> @docs.expandAll()" disabled="{@docs.expandedAll}" />
   <IBtn icon="chevrons-up" size="sm" title="Collapse all"

@@ -17,6 +17,12 @@
     <State id="progress" type="object" description="Read items and sections by key; persisted" />
     <State id="opened" type="object" description="Open sections by key; persisted" />
     <State id="expandedAll" type="boolean" description="True while every section is forced open; persisted" />
+    <State id="view" type="enum" enum="classic,roadmap" description="How the book shows: the tree beside the open document, or the roadmap of the tree; persisted" />
+    <State id="outline" type="array" description="The H2 sections of the document, each with its H3 sections: id, title, children, parent" />
+    <State id="focused" type="string" description="Id of the document the roadmap's dialog shows; empty when it is closed" />
+    <Method id="toggleView" description="Switches between the classic and the roadmap view; closes the roadmap's dialog" />
+    <Method id="focus" args="id" description="Shows a document in the roadmap's dialog; an empty id closes it" />
+    <Method id="reveal" args="key,parent" description="Opens a section, and its H2 parent when given, then scrolls it to the top" />
     <Method id="toggleProgress" args="id" description="Marks an item or section as read, or unread" />
     <Method id="toggleOpened" args="id" description="Opens or closes a section; closing one ends expand-all" />
     <Method id="expandAll" description="Forces every section open" />

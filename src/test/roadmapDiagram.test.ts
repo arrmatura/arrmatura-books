@@ -1,0 +1,85 @@
+import { describe, expect, test } from "bun:test";
+import type { XmlNode } from "ultimus";
+import { roadmapDiagram } from "../impl/roadmapDiagram";
+import type { TreeNode } from "../siteTree";
+
+const doc = (id: string): TreeNode => ({ id, name: id, type: "file", path: id });
+const TREE: TreeNode[] = [
+  {
+    id: "01-a",
+    name: "A",
+    type: "dir",
+    path: "01-a",
+    doc: "01-a/index.md",
+    nodes: [doc("01-a/1.md"), doc("01-a/2.md"), doc("01-a/3.md")],
+  },
+  { id: "02-b", name: "B", type: "dir", path: "02-b", nodes: [doc("02-b/1.md")] },
+];
+
+const [panel] = roadmapDiagram(TREE);
+const tagged = (tag: string) => (panel.nodes ?? []).filter((n: XmlNode) => n.tag === tag);
+
+describe("roadmapDiagram", () => {
+  test("compiles one panel under the Roadmap suffix, its edges falling back to SVG.Edge", () => {
+    expect(panel.tag).toBe("SVG.Panel.Roadmap");
+    // Spine A → B, and one link per doc: A → 1 → 2 → 3, B → 1.
+    expect(tagged("SVG.Edge.Roadmap")).toHaveLength(5);
+  });
+
+  test("a folder is keyed by its index.md, else its own id; a doc by its id", () => {
+    expect(tagged("SVG.Node.Roadmap").map((n) => n.attrs?.key)).toEqual([
+      "01-a/index.md",
+      "01-a/1.md",
+      "01-a/2.md",
+      "01-a/3.md",
+      "02-b",
+      "02-b/1.md",
+    ]);
+  });
+
+  test("a folder's docs snake down its side, half a row apart: A's on the left, B's on the right", () => {
+    const attrsOf = (key: string) => tagged("SVG.Node.Roadmap").find((n) => n.attrs?.key === key)?.attrs ?? {};
+    const docs = ["01-a/1.md", "01-a/2.md", "01-a/3.md", "02-b/1.md"];
+    // Inner, outer, inner by turns.
+    expect(docs.map((key) => Math.floor(Number(attrsOf(key).lx) / 200))).toEqual([1, 0, 1, 3]);
+    const top = (key: string) => Number(attrsOf(key).ly);
+    expect([top("01-a/2.md") - top("01-a/1.md"), top("01-a/3.md") - top("01-a/2.md")]).toEqual([44, 44]);
+    // All 5 columns, though B uses no outer one, × 2 rows of 200 × 88: B starts beside A's docs.
+    expect(panel.attrs?.viewBox).toBe("0 0 1000 176");
+  });
+
+  test("a folder sits a row below the one before, beside its docs on the other side", () => {
+    const top = (key: string) => Number(tagged("SVG.Node.Roadmap").find((n) => n.attrs?.key === key)?.attrs?.ly);
+    expect(top("02-b") - top("01-a/index.md")).toBe(88);
+  });
+
+  test("a folder is bigger, as narrow as its name, centred on the spine, level with its first doc", () => {
+    const attrsOf = (key: string) => tagged("SVG.Node.Roadmap").find((n) => n.attrs?.key === key)?.attrs ?? {};
+    const folder = attrsOf("01-a/index.md");
+    const middle = ({ ly, lh }: Record<string, unknown>) => Number(ly) + Number(lh) / 2;
+    expect(Number(folder.lw)).toBeLessThan(100);
+    expect(Number(folder.lx) + Number(folder.lw) / 2).toBe(500);
+    expect(middle(folder)).toBe(middle(attrsOf("01-a/1.md")));
+    // Bigger and bolder than a doc.
+    expect(folder.strong).toBe(true);
+    expect(Number(folder.lh)).toBeGreaterThan(Number(attrsOf("01-a/1.md").lh));
+  });
+
+  test("a folder's docs lie on a panel of their own, as wide and tall as they reach", () => {
+    const groups = tagged("SVG.Group.Roadmap");
+    // A: three docs over two columns and two rows; B: one doc, one cell.
+    expect(groups).toHaveLength(2);
+    expect(String(groups[0]?.attrs?.outline)).toStartWith("M16 6");
+    expect(String(groups[1]?.attrs?.outline)).toStartWith("M616 94");
+  });
+
+  test("folders run through the rainbow, red to violet; a panel takes its folder's hue, a doc none", () => {
+    const hueOf = (key: string) => tagged("SVG.Node.Roadmap").find((n) => n.attrs?.key === key)?.attrs?.hue;
+    expect([hueOf("01-a/index.md"), hueOf("02-b"), hueOf("01-a/1.md")]).toEqual([25, 300, undefined]);
+    expect(tagged("SVG.Group.Roadmap").map((g) => g.attrs?.hue)).toEqual([25, 300]);
+  });
+
+  test("nothing to draw with no tree", () => {
+    expect(roadmapDiagram(null)).toEqual([]);
+  });
+});

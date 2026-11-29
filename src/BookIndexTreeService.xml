@@ -9,6 +9,8 @@
     <Prop id="scope" type="string" default=""
       description="Directory of the listing this instance serves, dropped from the node ids" />
     <State id="nodes" type="array" description="Top-level nodes of the scoped site tree" />
+    <State id="roadmap" type="array"
+      description="The tree drawn as a roadmap, one compiled SVG.Panel.Roadmap node: the folders on a spine, their docs branching off; empty with no tree" />
     <State id="openPath" type="object"
       description="Ancestor directory ids of the open document, so the tree reveals it" />
     <State id="loading" type="boolean" description="True while the index is loading" />

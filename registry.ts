@@ -5,7 +5,9 @@
 export { default as App } from "./cml/App.xml";
 export { default as Attribution } from "./cml/components/Attribution.xml";
 export { BookIndexTreeService } from "./src/BookIndexTreeService";
+export { default as BookRoadmap } from "./cml/roadmap/BookRoadmap.xml";
 export { default as Controls } from "./cml/components/Controls.xml";
+export { default as DocOutline } from "./cml/components/DocOutline.xml";
 export { DocsService } from "./src/DocsService";
 export { default as DocsTree } from "./cml/doctree/DocsTree.xml";
 export { default as DocsTree_Dir } from "./cml/doctree/DocsTree.Dir.xml";
@@ -16,5 +18,8 @@ export { default as MDLink_Book } from "./cml/markdown/MDLink.Book.xml";
 export { default as MDSection_Book } from "./cml/markdown/MDSection.Book.xml";
 export { default as Quiz } from "./cml/components/Quiz.xml";
 export { QuizService } from "./src/QuizService";
+export { default as SVG_Group_Roadmap } from "./cml/roadmap/SVG.Group.Roadmap.xml";
+export { default as SVG_Node_Roadmap } from "./cml/roadmap/SVG.Node.Roadmap.xml";
+export { default as SVG_Panel_Roadmap } from "./cml/roadmap/SVG.Panel.Roadmap.xml";
 export { default as ShowTimeSpent } from "./cml/components/ShowTimeSpent.xml";
 export { TimeSpentService } from "./src/TimeSpentService";

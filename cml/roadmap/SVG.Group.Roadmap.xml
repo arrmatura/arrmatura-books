@@ -1,0 +1,12 @@
+<Component id="SVG.Group.Roadmap">
+  <Signature purpose="Roadmap panel behind one folder's docs"
+    description="Roadmap override of SVG.Group: a semi-transparent panel tinted by its folder's hue, else its tone, with a solid border instead of a dashed frame, so a folder's docs read as one block. Drawn behind every node and edge. The outline and classes are filled in by the diagram layout."
+    group="Books">
+    <Prop id="outline" type="string" description="The panel's path" />
+    <Prop id="frameClass" type="class" description="Fill and stroke of the panel, by tone" />
+    <Prop id="hue" type="number" description="Its folder's rainbow hue, as an oklch angle; tints the panel instead of its tone" />
+  </Signature>
+  <path d="{outline}" stroke-width="1"
+    style="{hue ? '--folder: oklch(0.72 0.16 ' + hue + ')' : ''}"
+    class="{hue ? 'fill-(--folder)/5 stroke-(--folder)/50' : frameClass}" />
+</Component>

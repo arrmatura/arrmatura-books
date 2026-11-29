@@ -1,0 +1,33 @@
+<Component id="BookRoadmap">
+  <Signature purpose="Roadmap view of the book's doc tree"
+    description="Puts the book's name into the docHeader portal of the app bar, and draws the doc tree as an SVG roadmap: the folders on a vertical spine, each folder's docs branching off on one side, left and right by turns from folder to folder. A click on a doc, or on a folder with an index.md, opens it in a dialog, where it can be marked as read in @treeState, the sidebar tree's read state; a doc marked as read is struck through. It mounts its own BookIndexTreeService as Ref=&quot;bookIndex&quot;, as DocsTree does."
+    group="Books" />
+
+  <BookIndexTreeService Ref="bookIndex" Props="{R.book}" docId="{@docs.doc}" />
+
+  <!-- An open dialog's document puts its own name there. -->
+  <div If="{!@docs.focused}" portal="docHeader" class="flex flex-1 items-center gap-3 px-2 py-3">
+    <span class="text-xl font-semibold flex-1 truncate">{R.app.name}</span>
+  </div>
+
+  <div class="px-4 py-8">
+    <Loading If="@bookIndex.loading" size="sm" class="mx-auto text-base-content/50" title="Loading the contents" />
+    <ErrorMessage If="@bookIndex.error" error="{@bookIndex.error}" class="mx-auto max-w-xl" />
+    <Block Nodes="{@bookIndex.roadmap}" />
+  </div>
+
+  <Modal If="{@docs.focused}" class="h-full" title="{@docs.attrs.title}" close="-> @docs.focus('')">
+    <Skeleton If="{@docs.loading}" />
+    <div If="{!@docs.loading}" class="px-6">
+      <Block Nodes="{@docs.nodes}" />
+    </div>
+    <div Slot="footer">
+      <Btn mode="soft"
+        type="{@treeState.data[@docs.focused] ? 'success' : 'neutral'}"
+        icon="{@treeState.data[@docs.focused] ? 'square-check' : 'square'}"
+        text="{@treeState.data[@docs.focused] ? 'Marked as read' : 'Mark as read'}"
+        pressed="{!!@treeState.data[@docs.focused]}"
+        click="-> @treeState.assign(@docs.focused, !@treeState.data[@docs.focused])" />
+    </div>
+  </Modal>
+</Component>

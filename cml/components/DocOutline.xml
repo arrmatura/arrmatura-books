@@ -1,0 +1,33 @@
+<Component id="DocOutline">
+  <Signature purpose="On-this-page outline of the open document"
+    description="Lists the H2 sections of @docs.outline with their H3 sections. A click opens that section and scrolls it to the top; a section marked as read is struck through. Renders nothing for a document without an H2 section."
+    group="Books">
+    <Prop id="class" type="class" description="Classes of the nav: its width, place and visibility" />
+  </Signature>
+  <nav If="{@docs.outline.length}" aria-label="On this page"
+    class="max-h-[calc(100vh-7rem)] overflow-y-auto text-sm {class}">
+    <p class="mb-2 font-semibold text-base-content/60">On this page</p>
+    <ul class="flex flex-col border-l border-base-300">
+      <li Each="topic of @docs.outline">
+        <This-Link item="{topic}" />
+        <ul If="{topic.children.length}" class="pl-3">
+          <li Each="sub of topic.children">
+            <This-Link item="{sub}" />
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <Subcomponent id="Link">
+    <Signature purpose="One outline entry">
+      <Prop id="item" type="object" description="The outline item: id, title, parent" />
+    </Signature>
+    <button type="button" title="{item.title}"
+      class="block w-full truncate py-1 pl-3 -ml-px border-l border-transparent text-left cursor-pointer transition-colors hover:text-primary hover:border-primary
+        {@docs.progress[item.id] ? 'text-base-content/40 line-through' : 'text-base-content/75'}"
+      click="-> @docs.reveal(item.id, item.parent)">
+      {item.title}
+    </button>
+  </Subcomponent>
+</Component>

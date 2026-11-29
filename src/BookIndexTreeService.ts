@@ -1,4 +1,5 @@
 import { WebClientService } from "arrmatura-web/core";
+import { roadmapDiagram } from "./impl/roadmapDiagram";
 import { cached } from "./sessionCache";
 import { ancestorDirIds, type SiteTreeResponse, scopeSiteTree, type TreeNode } from "./siteTree";
 
@@ -14,6 +15,11 @@ export class BookIndexTreeService extends WebClientService {
   scope = "";
   /** Top-level nodes of the scoped site tree. */
   nodes: TreeNode[] = [];
+  constructor() {
+    super();
+    // Cached by the tree's content: a fresh diagram on every read would recompile the roadmap on every render.
+    this.__defineCalculatedProperties({ "roadmap(nodes)": roadmapDiagram });
+  }
 
   /** Loads the tree; a failure is logged and shown as `error`. */
   set indexUrl(url: string) {

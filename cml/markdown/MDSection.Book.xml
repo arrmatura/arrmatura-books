@@ -3,13 +3,13 @@
     description="Docs-site override of the default MDSection: the H1 section is always open, while an H2 or H3 section opens and closes through DocsService (its heading is the opener, forced open by expand-all) and carries a mark-as-read toggle."
     group="Books">
     <Prop id="level" type="number" enum="1,2,3" description="Heading level this section was built from" />
-    <Prop id="key" type="string" description="Stable section key used for the opened and progress state in DocsService" />
+    <Prop id="key" type="string" description="Stable section key: the DOM id of the section, and its key in the opened and progress state of DocsService" />
     <Prop id="icon" type="string" description="Optional icon shown before the heading of a level 2 or 3 section" />
     <Slot name="title" description="Inline content of the heading" />
     <Slot name="default" description="Block content belonging to the section" />
   </Signature>
   <Fragment If="level == 1">
-    <article class="section level-1 overflow-hidden mb-4">
+    <article id="{key}" class="section level-1 overflow-hidden mb-4">
       <header
         class="flex items-center gap-3 px-4 py-3 border-b-2 border-primary">
         <span
@@ -22,7 +22,7 @@
       </div>
     </article>
     <Else>
-      <section class="level-{level} overflow-hidden rounded-r-box
+      <section id="{key}" class="level-{level} scroll-mt-4 overflow-hidden rounded-r-box
           {level==2 ? 'mb-3 border-l-4 border-primary/80' : 'mb-2 border-l-2 border-primary/40'}">
         <header
           class="flex group items-center gap-3 px-4

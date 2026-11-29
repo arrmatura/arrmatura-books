@@ -42,7 +42,12 @@
       <Controls/>
     </header>
 
-    <div class="relative flex flex-row flex-1 min-h-0">
+    <main If="{@docs.view == 'roadmap'}" class="flex-1 overflow-y-auto min-h-0 bg-base-100">
+      <div class="max-w-6xl mx-auto">
+        <BookRoadmap />
+      </div>
+    </main>
+    <div If="{@docs.view != 'roadmap'}" class="relative flex flex-row flex-1 min-h-0">
       <div If="{!@localStorage.collapsed}"
         class="absolute inset-0 z-10 bg-black/40 md:hidden"
         click="-> @localStorage.collapsed = true">
@@ -71,7 +76,7 @@
 
         <Fragment
           If="{!@docs.loading}">
-          <View class="relative p-6 max-w-4xl mx-auto" If="@docs.doc">
+          <View class="relative p-6 max-w-6xl mx-auto" If="@docs.doc">
             <Block Nodes="{@docs.nodes}" />
           </View>
         </Fragment>

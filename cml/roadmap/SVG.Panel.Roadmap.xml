@@ -1,0 +1,15 @@
+<Component id="SVG.Panel.Roadmap">
+  <Signature purpose="Frame of the roadmap diagram"
+    description="Roadmap override of SVG.Panel: no border or caption, and a minimum width, so a narrow screen scrolls the drawing sideways instead of shrinking its text. A group, not an image: its nodes are buttons. width and viewBox are filled in by the diagram layout."
+    group="Books">
+    <Prop id="width" type="number" description="Natural width in px" />
+    <Prop id="viewBox" type="string" description="The svg viewBox" />
+    <Slot name="default" description="The compiled SVG.Node.Roadmap and SVG.Edge elements" />
+  </Signature>
+  <div class="overflow-x-auto">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="{viewBox}" width="{width}"
+      class="mx-auto block h-auto min-w-160 max-w-full" role="group" aria-label="Roadmap">
+      <Slot />
+    </svg>
+  </div>
+</Component>

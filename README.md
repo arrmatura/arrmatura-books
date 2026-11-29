@@ -58,6 +58,15 @@ site runs in its `npm start`:
 arrmatura-web serve --hot
 ```
 
+The book shows in one of two views, switched from the header and kept per reader in `@docs.view`:
+
+- **Classic**: the sidebar tree and the open document, with `DocOutline`, its H2 and H3 sections,
+  aside on a wide screen.
+- **Roadmap**: `BookRoadmap`, in place of both, draws the tree as an SVG diagram: the top-level
+  folders on a spine, each folder's docs branching off on one side, left and right by turns. A click
+  on a doc, or on a folder with an `index.md`, opens it in a dialog. Read state is the sidebar tree's,
+  `@treeState`.
+
 A page overrides any component with a `<script type="application/cml" id="<Component>">` holding
 its template. `Attribution`, the bar under the sidebar tree, is empty until the page fills it.
 
