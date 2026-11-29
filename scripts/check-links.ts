@@ -9,22 +9,14 @@
 
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
-import { fencedLines } from "../book/fencedLines";
 import { slugify } from "../book/slugify";
-import { splitLines } from "./utils/splitLines";
+import { proseLines } from "./impl/proseLines";
 
 const LINK_RE = /(?<bang>!?)\[(?<text>[^[\]]*)\]\((?<target>[^()]*)\)/g;
 const EXTERNAL_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const HEADING_RE = /^(?<level>#{1,6})\s+(?<title>.+?)\s*$/;
 
 const anchorCache = new Map<string, string[]>();
-
-/** Every line outside a fenced code block (see `fencedLines`), with its 1-based number. */
-function proseLines(text: string): [number, string][] {
-  const lines = splitLines(text);
-  const fenced = fencedLines(lines);
-  return lines.map((line, index): [number, string] => [index + 1, line]).filter((_, index) => !fenced[index]);
-}
 
 /**
  * Every anchor a reader can jump to in `path`, in document order.

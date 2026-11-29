@@ -8,23 +8,12 @@ import { readFileSync } from "node:fs";
 import { errorMessage } from "../book/errorMessage";
 import { fencedLines } from "../book/fencedLines";
 import { splitFrontmatter } from "../book/splitFrontmatter";
+import { parseFields } from "./impl/parseFields";
 import { splitLines } from "./utils/splitLines";
 
 const REQUIRED_FIELDS = ["type", "title", "description", "tags"];
 const BANNED_FIELDS = ["sources", "generated", "verified", "status"];
 const TAG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-
-/** The top-level `key: value` fields of a frontmatter block, comments and blank lines skipped. */
-function parseFields(frontmatter: string): Record<string, string> {
-  const fields: Record<string, string> = {};
-  for (const line of splitLines(frontmatter)) {
-    if (!line.trim() || line.trim().startsWith("#")) continue;
-    const colon = line.indexOf(":");
-    if (colon < 0) continue;
-    fields[line.slice(0, colon).trim()] = line.slice(colon + 1).trim();
-  }
-  return fields;
-}
 
 /** The first level-1 heading in `body` outside a code fence, or null. */
 function findH1(body: string): string | null {
