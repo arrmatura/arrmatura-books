@@ -16,7 +16,7 @@
     <Block Nodes="{@bookIndex.roadmap}" />
   </div>
 
-  <Modal If="{@docs.focused}" class="h-full" title="{@docs.attrs.title}" close="-> @docs.focus('')">
+  <Modal If="{@docs.focused}" class="h-full max-w-5xl!" title="{@docs.attrs.title}" close="-> @docs.focus('')">
     <Skeleton If="{@docs.loading}" />
     <div If="{!@docs.loading}" class="px-6">
       <Block Nodes="{@docs.nodes}" />
