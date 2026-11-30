@@ -187,7 +187,7 @@ export function render(
   target: "epub" | "pdf",
   outPath: string,
   cover: string | null,
-  extra: string[] = [],
+  extra: string[] = []
 ): void {
   // biome-ignore format: each flag beside its value
   const args = [
@@ -243,7 +243,7 @@ export function render(
     if (!namesMissingFont(withFonts.stderr)) throw new Error(`pandoc exited with status ${withFonts.status}`);
     warn(
       `  warning: ${PDF_MAIN_FONT}/${PDF_MONO_FONT} unavailable, falling back to the TeX default; ` +
-        "diagram characters will be missing",
+        "diagram characters will be missing"
     );
   } else {
     // --css REPLACES pandoc's default EPUB stylesheet rather than adding to it, which

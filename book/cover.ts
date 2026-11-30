@@ -95,7 +95,7 @@ export function coverSvg(
   author: string,
   photo: string,
   photoAspect: number,
-  colors: CoverColors = COVER_COLORS,
+  colors: CoverColors = COVER_COLORS
 ): string {
   const photoHeight = Math.round(COVER_WIDTH / photoAspect);
   const photoTop = COVER_HEIGHT - photoHeight;

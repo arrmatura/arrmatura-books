@@ -34,7 +34,7 @@ const filterQuiz = (
   topic: string,
   tag: string,
   statuses: Statuses,
-  failedCounts: Record<string, number>,
+  failedCounts: Record<string, number>
 ): RatedQuestion[] =>
   (quiz ?? [])
     .filter((question) => (!topic || question.topics?.includes(topic)) && (!tag || question.tags?.includes(tag)))

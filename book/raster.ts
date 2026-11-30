@@ -125,7 +125,7 @@ export async function screenshot(url: string, destination: string, shot: Shot): 
       `--screenshot=${partial}`,
       url,
     ],
-    { stdio: "ignore", cwd: ROOT },
+    { stdio: "ignore", cwd: ROOT }
   );
   let written: boolean;
   try {

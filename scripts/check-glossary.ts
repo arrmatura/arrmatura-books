@@ -229,7 +229,7 @@ function checkFile(path: string): { errors: string[]; notes: string[] } {
     if (cycle.length === 3) {
       // A -> B -> A: the two terms define each other
       errors.push(
-        `${path}:${seen.get(cycle[0])}: '${cycle[0]}' and '${cycle[1]}' define each other (${trail}); state the relationship once, in one direction`,
+        `${path}:${seen.get(cycle[0])}: '${cycle[0]}' and '${cycle[1]}' define each other (${trail}); state the relationship once, in one direction`
       );
     } else {
       notes.push(`${path}:${seen.get(cycle[0])}: indirect reference loop ${trail}`);

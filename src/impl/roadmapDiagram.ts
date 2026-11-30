@@ -101,7 +101,7 @@ export function roadmapDiagram(tree: TreeNode[] | null): XmlNode[] {
   // The layout keeps no attribute of its own: hues go onto the compiled folders and panels, in source order.
   let group = 0;
   const nodes = panel.nodes?.map((item) =>
-    item.tag === "SVG.Group" ? withHue(item, panelHues[group++]) : withHue(item, nodeHues.get(String(item.attrs?.key))),
+    item.tag === "SVG.Group" ? withHue(item, panelHues[group++]) : withHue(item, nodeHues.get(String(item.attrs?.key)))
   );
   // The layout sizes a panel to the columns in use: one side with no outer doc would pull the spine off centre.
   const [x, y, , h] = String(panel.attrs?.viewBox).split(" ");

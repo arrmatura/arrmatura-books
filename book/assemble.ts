@@ -102,7 +102,7 @@ export function rewriteLinks(
   text: string,
   source: string,
   anchors: Record<string, string>,
-  site: Pick<Site, "docs" | "src">,
+  site: Pick<Site, "docs" | "src">
 ): string {
   const sourceDir = path.dirname(path.join(site.docs, source));
   const own = () => {

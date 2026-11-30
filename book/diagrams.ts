@@ -132,7 +132,7 @@ async function bundleDiagramPage(outdir: string): Promise<string | null> {
   try {
     // A classic script: Chrome refuses a module script on a file: page.
     await esbuild.build(
-      getEsbuildOptions({ entryPoints: { page: DIAGRAM_PAGE }, outdir, format: "iife", logLevel: "silent" }),
+      getEsbuildOptions({ entryPoints: { page: DIAGRAM_PAGE }, outdir, format: "iife", logLevel: "silent" })
     );
     return path.join(outdir, "page.js");
   } catch (error) {
@@ -208,7 +208,7 @@ async function renderDiagrams(sources: string[]): Promise<{ paths: (string | nul
  * render rather than a cache hit.
  */
 export async function resolveDiagrams(
-  markdown: string,
+  markdown: string
 ): Promise<{ markdown: string; diagrams: number; rendered: number }> {
   const sources = extractDiagrams(markdown);
   if (!sources.length) return { markdown, diagrams: 0, rendered: 0 };

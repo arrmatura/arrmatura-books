@@ -89,7 +89,7 @@ export function closeVoidTags(text: string): string {
   // trimEnd: the attribute group absorbs the space in `<br />`, which would
   // otherwise come back out as `<br />` rather than a uniform `<br/>`.
   return outsideFences(text, (bare) =>
-    bare.replace(VOID_TAG_RE, (_, tag: string, attributes: string) => `<${tag}${attributes.trimEnd()}/>`),
+    bare.replace(VOID_TAG_RE, (_, tag: string, attributes: string) => `<${tag}${attributes.trimEnd()}/>`)
   );
 }
 
@@ -106,7 +106,7 @@ export function scopeFootnotes(text: string, prefix: string): string {
     bare
       .split(INLINE_CODE_RE)
       .map((part, i) => (i % 2 ? part : part.replace(FOOTNOTE_RE, `[^${prefix}--$1]`)))
-      .join(""),
+      .join("")
   );
 }
 
