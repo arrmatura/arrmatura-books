@@ -6,11 +6,13 @@
       description="jsDelivr package listing endpoint (?structure=tree); writing it reloads the tree — write-only" />
     <Prop id="docId" type="string"
       description="Id of the open document, whose folders the tree keeps open" />
+    <Prop id="read" type="object"
+      description="Read state by document id, @treeState.data: a folder whose index.md is read collapses in the roadmap" />
     <Prop id="scope" type="string" default=""
       description="Directory of the listing this instance serves, dropped from the node ids" />
     <State id="nodes" type="array" description="Top-level nodes of the scoped site tree" />
     <State id="roadmap" type="array"
-      description="The tree drawn as a roadmap, one compiled SVG.Panel.Roadmap node: the folders on a spine, their docs branching off; empty with no tree" />
+      description="The tree drawn as a roadmap, one compiled SVG.Panel.Roadmap node: the folders on a spine, their docs branching off, except a read folder's; empty with no tree" />
     <State id="openPath" type="object"
       description="Ancestor directory ids of the open document, so the tree reveals it" />
     <State id="loading" type="boolean" description="True while the index is loading" />

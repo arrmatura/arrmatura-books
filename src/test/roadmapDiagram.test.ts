@@ -79,6 +79,42 @@ describe("roadmapDiagram", () => {
     expect(tagged("SVG.Group.Roadmap").map((g) => g.attrs?.hue)).toEqual([25, 300]);
   });
 
+  test("a folder whose index.md is read collapses: no docs, panel or links, and the next folder moves up", () => {
+    const [collapsed] = roadmapDiagram(TREE, { "01-a/index.md": true });
+    const of = (tag: string) => (collapsed.nodes ?? []).filter((n: XmlNode) => n.tag === tag);
+    expect(of("SVG.Node.Roadmap").map((n) => n.attrs?.key)).toEqual(["01-a/index.md", "02-b", "02-b/1.md"]);
+    expect(of("SVG.Group.Roadmap").map((g) => g.attrs?.hue)).toEqual([300]);
+    // Spine A → B, and B → 1.
+    expect(of("SVG.Edge.Roadmap")).toHaveLength(2);
+    expect(collapsed.attrs?.viewBox).toBe("0 0 1000 176");
+  });
+
+  test("a read folder takes no side: the next folder takes its side, right below it", () => {
+    const three: TreeNode[] = [
+      {
+        id: "00-z",
+        name: "Z",
+        type: "dir",
+        path: "00-z",
+        nodes: [doc("00-z/1.md"), doc("00-z/2.md"), doc("00-z/3.md")],
+      },
+      ...TREE,
+    ];
+    const [laid] = roadmapDiagram(three, { "01-a/index.md": true });
+    const attrsOf = (key: string) => laid.nodes?.find((n: XmlNode) => n.attrs?.key === key)?.attrs ?? {};
+    const top = (key: string) => Number(attrsOf(key).ly);
+    // Z's docs on the left; A, read, sits a row below Z, though Z's docs reach lower.
+    expect(top("01-a/index.md") - top("00-z")).toBe(88);
+    // B takes the right, A's turn, beside Z's docs: a row below A.
+    expect(Math.floor(Number(attrsOf("02-b/1.md").lx) / 200)).toBe(3);
+    expect(top("02-b") - top("01-a/index.md")).toBe(88);
+  });
+
+  test("a folder with no index.md never collapses: its own id is the sidebar's open state, not read state", () => {
+    const [same] = roadmapDiagram(TREE, { "02-b": true });
+    expect(same).toEqual(panel);
+  });
+
   test("nothing to draw with no tree", () => {
     expect(roadmapDiagram(null)).toEqual([]);
   });

@@ -13,12 +13,14 @@ export class BookIndexTreeService extends WebClientService {
   /** Directory of the index this instance serves, as a path from the package root;
    * dropped from the node ids, so `"docs"` makes them docs-root-relative. */
   scope = "";
+  /** Read state by document id, `@treeState.data`: a folder whose `index.md` is read collapses in the roadmap. */
+  read: Record<string, boolean> | null = null;
   /** Top-level nodes of the scoped site tree. */
   nodes: TreeNode[] = [];
   constructor() {
     super();
-    // Cached by the tree's content: a fresh diagram on every read would recompile the roadmap on every render.
-    this.__defineCalculatedProperties({ "roadmap(nodes)": roadmapDiagram });
+    // Cached by the tree's and read state's content: a fresh diagram on every get would recompile it on every render.
+    this.__defineCalculatedProperties({ "roadmap(nodes,read)": roadmapDiagram });
   }
 
   /** Loads the tree; a failure is logged and shown as `error`. */

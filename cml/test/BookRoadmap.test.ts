@@ -103,4 +103,14 @@ describe("BookRoadmap", () => {
     await settle();
     expect(document.querySelector("[role='dialog']")).not.toBeNull();
   });
+
+  test("a folder marked as read collapses, its docs gone", async () => {
+    buttonNamed("Basics")?.click();
+    await settle();
+    buttonNamed("Mark as read")?.click();
+    await settle();
+    expect(buttonNamed("Basics")).toBeDefined();
+    expect(buttonNamed("Words")).toBeUndefined();
+    expect(buttonNamed("Rules")).toBeUndefined();
+  });
 });

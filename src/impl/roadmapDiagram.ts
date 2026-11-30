@@ -46,14 +46,15 @@ const retag = (item: XmlNode): XmlNode => ({ ...item, tag: `${item.tag}.Roadmap`
 /**
  * The roadmap of a book as one compiled `SVG.Panel.Roadmap` tree: its top-level entries, the folders, down a
  * spine, each bigger and bolder than a doc, as narrow as its name, and level with its first doc. A folder's
- * docs sit on one side of it, the left for the 1st, 3rd… folder, the right for the 2nd, 4th…, in a snake: by
+ * docs sit on one side of it, the left for the 1st, 3rd… unread folder, the right for the 2nd, 4th…, in a snake: by
  * turns in the inner and the outer column, each half a row below the one before, joined in reading order by a
  * dotted line from the folder, on a panel of their own. Each folder and its panel take a `hue` of the rainbow.
  * As the sides alternate, a folder sits a row below the one before, and only as low as the docs above it on
- * its own side need.
+ * its own side need. A folder whose `index.md` is marked as `read` collapses: no docs, panel or dotted line,
+ * and no side, so it sits right below the folder before, and the next folder takes the side it would have.
  * `BookIndexTreeService.roadmap` caches it.
  */
-export function roadmapDiagram(tree: TreeNode[] | null): XmlNode[] {
+export function roadmapDiagram(tree: TreeNode[] | null, read: Record<string, boolean> | null = null): XmlNode[] {
   const folders = tree ?? [];
   const elements: XmlNode[] = [];
   // The hue of each folder node by key, and of each panel in the order they are drawn.
@@ -62,12 +63,16 @@ export function roadmapDiagram(tree: TreeNode[] | null): XmlNode[] {
   // The row below the last folder, and below the last doc on each side.
   let next = 0;
   const free = { left: 0, right: 0 };
+  // Unread folders so far: they alone take turns at the sides.
+  let unread = 0;
   let previous = "";
   for (const [index, folder] of folders.entries()) {
     const key = keyOf(folder);
-    const docs = folder.nodes ?? [];
-    const side = index % 2 ? "right" : "left";
-    const row = Math.max(next, free[side]);
+    const collapsed = !!(folder.doc && read?.[folder.doc]);
+    const docs = collapsed ? [] : (folder.nodes ?? []);
+    const side = unread % 2 ? "right" : "left";
+    const row = collapsed ? next : Math.max(next, free[side]);
+    if (!collapsed) unread++;
     const hue = hueOf(index, folders.length);
     nodeHues.set(key, hue);
     // The folder sits level with its first doc; the rest snake down below it, doc i at i/2 rows down.
