@@ -19,11 +19,13 @@
       <Bar>
         <div class="md:hidden">
           <MenuButton
+            If="{@docs.view != 'roadmap'}"
             opened="{!@localStorage.collapsed}"
             click="-> @localStorage.collapsed = !@localStorage.collapsed" />
         </div>
         <div class="hidden md:flex">
           <IBtn
+            If="{@docs.view != 'roadmap'}"
             icon="{@localStorage.collapsed ? 'panel-left-open' : 'panel-left-close'}"
             size="sm"
             click="-> @localStorage.collapsed = !@localStorage.collapsed" />
