@@ -1,6 +1,6 @@
 <Component id="SVG.Node.Roadmap">
   <Signature purpose="Roadmap node: a folder or a doc, which opens its document"
-    description="Roadmap override of SVG.Node. When its key is a document (ends in .md), its label is a button that opens it, through @browser, in the roadmap's dialog; a folder's key is its index.md. A folder is tinted with its rainbow hue. A document marked as read in @treeState is greyed and struck through, and the open one is outlined. The outline, classes and label box are filled in by the diagram layout."
+    description="Roadmap override of SVG.Node. When its key is a document (ends in .md), its label is a button that opens it, through @browser, in the roadmap's dialog; a folder's key is its index.md. A folder is tinted with its rainbow hue. A document marked as read in @treeState is greyed and struck through, a folder only by its index.md, since a folder's own id there is its open state in the sidebar, and the open one is outlined. The outline, classes and label box are filled in by the diagram layout."
     group="Books">
     <Prop id="key" type="string" description="The document id; a folder without index.md, its own id" />
     <Prop id="strong" type="boolean" description="A folder: a thicker outline; its label class is already bigger and bolder" />
@@ -17,7 +17,7 @@
   <g class="group" style="{hue ? '--folder: oklch(0.72 0.16 ' + hue + ')' : ''}">
     <path d="{outline}" stroke-width="{strong ? 3 : 2}"
       class="transition-colors group-hover:stroke-primary group-focus-within:stroke-primary
-        {@treeState.data[key] ? 'fill-base-300 stroke-base-content/30' : (hue ? 'fill-(--folder)/20 stroke-(--folder)' : frameClass)}
+        {isDocHref(key) AND @treeState.data[key] ? 'fill-base-300 stroke-base-content/30' : (hue ? 'fill-(--folder)/20 stroke-(--folder)' : frameClass)}
         {@browser.path == key ? 'stroke-primary' : ''}" />
     <foreignObject x="{lx}" y="{ly}" width="{lw}" height="{lh}">
       <Fragment If="{isDocHref(key)}">

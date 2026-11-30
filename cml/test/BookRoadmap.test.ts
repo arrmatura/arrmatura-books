@@ -17,7 +17,11 @@ class DocsStub extends WebClientService {
 
 /** The sidebar tree's open and read state, `@treeState`. */
 class TreeStateStub extends WebClientService {
+  static current: TreeStateStub;
   data: Record<string, boolean> = {};
+  __init() {
+    TreeStateStub.current = this;
+  }
   assign(key: string, value: boolean) {
     this.up({ data: { ...this.data, [key]: value } });
   }
@@ -70,6 +74,7 @@ const INDEX = {
             { type: "file", name: "02-rules.md" },
           ],
         },
+        { type: "directory", name: "02-more", files: [{ type: "file", name: "01-tips.md" }] },
       ],
     },
   ],
@@ -102,6 +107,13 @@ describe("BookRoadmap", () => {
     buttonNamed("Rules")?.click();
     await settle();
     expect(document.querySelector("[role='dialog']")).not.toBeNull();
+  });
+
+  test("a folder with no index.md stays bright while the sidebar holds it open", async () => {
+    TreeStateStub.current.assign("02-more", true);
+    await settle();
+    const more = Array.from(document.querySelectorAll("svg g")).find((g) => g.textContent?.trim() === "More");
+    expect(more?.querySelector("path")?.getAttribute("class")).not.toContain("fill-base-300");
   });
 
   test("a folder marked as read collapses, its docs gone", async () => {
