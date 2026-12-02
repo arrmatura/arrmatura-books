@@ -4,7 +4,7 @@
 an EPUB and a PDF. It runs on bun with Node built-ins, plus esbuild for the diagram page. pandoc does the
 rendering, and xelatex does the PDF. Its tests sit in `book/test/` (`npm run test`).
 
-It runs in the content repo (`~/Projects/books/<name>`, or an app such as `apps/taalmoed`) as that
+It runs in the content repo (`~/Projects/books/<name>`, or a site such as `sites/taalmoed`) as that
 repo's `npm run book` (`bun ../../libs/arrmatura-books/book/build.ts`). The working directory is the repo
 root, `ROOT`, and the book is built from its working tree, not from a tag.
 
