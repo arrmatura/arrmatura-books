@@ -1,6 +1,6 @@
 import { components as markdownComponents } from "arrmatura-markdown";
 import { launchPlatformApp } from "arrmatura-web";
-import { components as devopsComponents } from "arrmatura-web/hot";
+import { initHotReload } from "arrmatura-web/hot";
 import * as registry from "./registry";
 import { glossaryDefinition } from "./src/glossary";
 import { isDocHref } from "./src/isDocHref";
@@ -15,7 +15,7 @@ export {
   type TreeNode,
 } from "./src/siteTree";
 
-export const components = [...markdownComponents, ...devopsComponents, ...Object.values(registry)];
+export const components = [...markdownComponents, ...Object.values(registry)];
 
 /** What a book page passes: its own components (CML sources, classes), and every other key as a resource `R.<key>`. */
 type BookOptions = { components?: unknown; [resource: string]: unknown };
@@ -30,11 +30,13 @@ declare global {
 }
 
 export function launchBook({ components: customComponents = [], ...resources }: BookOptions = {}) {
-  launchPlatformApp({
-    components: [...components, customComponents],
-    resources,
-    functions: { glossaryDefinition, isDocHref },
-  });
+  initHotReload(
+    launchPlatformApp({
+      components: [...components, customComponents],
+      resources,
+      functions: { glossaryDefinition, isDocHref },
+    })
+  );
 }
 
 window.launchBook = launchBook;

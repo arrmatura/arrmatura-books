@@ -50,7 +50,7 @@ here from a content repo in `~/Projects/books/<name>`:
 
 The document shown is the URL path, `index.md` at `/`. The page's `<html data-theme>` is the site's theme.
 
-The app mounts `HotReloadService` (`arrmatura-web/hot`): on localhost a rebuild of `www/dist` swaps the
+The book calls `initHotReload` (`arrmatura-web/hot`) on the root it launches: on localhost a rebuild of `www/dist` swaps the
 stylesheet or relaunches the app in place. It follows `/__hot` of the page's own server, which the
 site runs in its `npm start`:
 
