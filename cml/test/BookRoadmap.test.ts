@@ -106,7 +106,7 @@ describe("BookRoadmap", () => {
   test("a click on a doc opens it in the dialog", async () => {
     buttonNamed("Rules")?.click();
     await settle();
-    expect(document.querySelector("[role='dialog']")).not.toBeNull();
+    expect(document.querySelector("dialog[open]")).not.toBeNull();
   });
 
   test("a folder with no index.md stays bright while the sidebar holds it open", async () => {
