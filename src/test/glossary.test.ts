@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { type Glossary, glossaryDefinition } from "../glossary";
+import { glossaryDefinition } from "../glossaryDefinition";
+import type { Glossary } from "../types";
 
 const glossary: Glossary = {
   Team: { labels: ["team", "teams"], definition: "people who work together" },

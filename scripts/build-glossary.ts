@@ -12,9 +12,9 @@
 // that the docs write as a code span, so the reader, `glossaryDefinition`, only matches text.
 
 import { readFileSync, writeFileSync } from "node:fs";
-import type { Glossary } from "../src/glossary";
-import { parse } from "./check-glossary";
+import type { Glossary } from "../src/types";
 import { aliases } from "./impl/aliases";
+import { parse } from "./impl/parse";
 import { splitLines } from "./utils/splitLines";
 
 const GLOSSARY_FILE = "www/glossary.json";

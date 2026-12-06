@@ -1,7 +1,9 @@
 import { WebClientService } from "arrmatura-web/core";
+import { ancestorDirIds } from "./impl/ancestorDirIds";
+import { cached } from "./impl/cached";
 import { roadmapDiagram } from "./impl/roadmapDiagram";
-import { cached } from "./sessionCache";
-import { ancestorDirIds, type SiteTreeResponse, scopeSiteTree, type TreeNode } from "./siteTree";
+import { scopeSiteTree } from "./scopeSiteTree";
+import type { SiteTreeResponse, TreeNode } from "./types";
 
 /**
  * Loads a book's jsDelivr package listing (`indexUrl`, narrowed to `scope`) into a site tree,

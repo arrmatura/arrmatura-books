@@ -1,6 +1,6 @@
 import { layoutDiagram } from "arrmatura-markdown";
 import type { XmlNode } from "ultimus";
-import type { TreeNode } from "../siteTree";
+import type { TreeNode } from "../types";
 
 // Grid columns: the folder spine in the middle, two of docs each side, an inner and an outer one.
 const SPINE = 2;

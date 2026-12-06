@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
-import { ancestorDirIds, buildTree, docIdOf, prettifyName, type SiteTreeEntry, scopeSiteTree } from "../siteTree";
+import { buildTree } from "../buildTree";
+import { docIdOf } from "../docIdOf";
+import { ancestorDirIds } from "../impl/ancestorDirIds";
+import { prettifyName } from "../prettifyName";
+import { scopeSiteTree } from "../scopeSiteTree";
+import type { SiteTreeEntry } from "../types";
 
 const file = (name: string): SiteTreeEntry => ({ type: "file", name });
 const dir = (name: string, files: SiteTreeEntry[]): SiteTreeEntry => ({ type: "directory", name, files });

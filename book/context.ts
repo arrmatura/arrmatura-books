@@ -5,7 +5,6 @@
  * directory. Its own pandoc filters and stylesheet sit beside this module.
  */
 
-import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,10 +21,15 @@ export const DIAGRAMS = path.join(BUILD, "diagrams");
 export const SITE_CSS = path.join(ROOT, "www", "dist", "index.css");
 
 const BOOK_DIR = path.dirname(fileURLToPath(import.meta.url));
+
 export const TABLE_WIDTHS = path.join(BOOK_DIR, "table-widths.lua");
+
 export const TABLE_RULES = path.join(BOOK_DIR, "table-rules.lua");
+
 export const CODE_BREAKS = path.join(BOOK_DIR, "code-breaks.lua");
+
 export const EPUB_CSS = path.join(BOOK_DIR, "epub.css");
+
 export const DIAGRAM_PAGE = path.join(BOOK_DIR, "diagram-page.ts");
 
 // The content repo's own content model, optional: see ContentModel in build.ts.
@@ -59,30 +63,3 @@ export type Site = {
   coverPhoto: string; // package.json `book.coverPhoto`, default src/cover.png
   coverColors: CoverColors;
 };
-
-export const warn = (message: string) => console.error(message);
-
-/** A path relative to `from`, with forward slashes, as markdown and pandoc expect. */
-export const relativePosix = (from: string, to: string) => path.relative(from, to).split(path.sep).join("/");
-
-/** The book of the content repo at ROOT, its inputs checked. Throws naming what is missing. */
-export function resolveSite(): Site {
-  const pkg = path.join(ROOT, "package.json");
-  if (!fs.existsSync(pkg)) throw new Error(`no package.json in ${ROOT}: run from the content repo`);
-  const { name, author, copyright, description, book } = JSON.parse(fs.readFileSync(pkg, "utf8"));
-  const docs = path.join(ROOT, "docs");
-  if (!fs.statSync(docs, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`no docs/ folder in ${ROOT}`);
-  if (!book?.title) throw new Error("missing package.json `book.title`: the book's own metadata lives under `book`");
-  const { coverPhoto = "cover.png", coverColors, ...fields } = book;
-  const metadata: Metadata = { author, rights: copyright, description, ...fields };
-  fs.mkdirSync(BUILD, { recursive: true });
-  return {
-    name,
-    src: ROOT,
-    docs,
-    build: BUILD,
-    metadata,
-    coverPhoto: path.join(ROOT, coverPhoto),
-    coverColors: { ...COVER_COLORS, ...coverColors },
-  };
-}

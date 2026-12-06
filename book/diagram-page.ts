@@ -1,5 +1,5 @@
 /**
- * The browser side of a diagram's rasterization: bundled by diagrams.ts, run by headless Chrome.
+ * The browser side of a diagram's rasterization: bundled by impl/resolveDiagrams.ts, run by headless Chrome.
  *
  * The page carries one ```svg fence as its `R.diagram` resource and the site's compiled
  * stylesheet, and this draws it with the markdown kit's own `MDCode.Svg` on arrmatura-web's

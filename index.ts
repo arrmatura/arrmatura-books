@@ -2,18 +2,12 @@ import { components as markdownComponents } from "arrmatura-markdown";
 import { launchPlatformApp } from "arrmatura-web";
 import { initHotReload } from "arrmatura-web/hot";
 import * as registry from "./registry";
-import { glossaryDefinition } from "./src/glossary";
+import { glossaryDefinition } from "./src/glossaryDefinition";
 import { isDocHref } from "./src/isDocHref";
 
 export { launchPlatformApp } from "arrmatura-web";
-export {
-  buildTree,
-  prettifyName,
-  type SiteTreeEntry,
-  type SiteTreeResponse,
-  scopeSiteTree,
-  type TreeNode,
-} from "./src/siteTree";
+export type { SiteTreeEntry, SiteTreeResponse, TreeNode } from "./src";
+export { buildTree, docIdOf, prettifyName, scopeSiteTree } from "./src";
 
 export const components = [...markdownComponents, ...Object.values(registry)];
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { XmlNode } from "ultimus";
 import { roadmapDiagram } from "../impl/roadmapDiagram";
-import type { TreeNode } from "../siteTree";
+import type { TreeNode } from "../types";
 
 const doc = (id: string): TreeNode => ({ id, name: id, type: "file", path: id });
 const TREE: TreeNode[] = [

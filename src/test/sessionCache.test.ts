@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
-import { cached } from "../sessionCache";
+import { cached } from "../impl/cached";
 
 // The cache is module state shared by every test file in the run: each test uses its own URL.
 describe("cached", () => {

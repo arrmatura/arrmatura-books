@@ -19,8 +19,6 @@
  * first thing to add if a much larger corpus ever measures a problem.
  */
 
-const inSession = new Map<string, Promise<unknown>>();
-
 /** Fetches `url` through `load`, or hands back what an earlier call for it already got. */
 export function cached<T>(url: string, load: () => Promise<T>): Promise<T> {
   let hit = inSession.get(url) as Promise<T> | undefined;
@@ -33,3 +31,5 @@ export function cached<T>(url: string, load: () => Promise<T>): Promise<T> {
   }
   return hit;
 }
+
+const inSession = new Map<string, Promise<unknown>>();

@@ -1,8 +1,8 @@
 import { markdownToNodes, parseFrontmatter } from "arrmatura-markdown";
 import { WebClientService } from "arrmatura-web/core";
 import type { XmlNode } from "ultimus";
+import { cached } from "./impl/cached";
 import { docOutline, type OutlineItem } from "./impl/docOutline";
-import { cached } from "./sessionCache";
 
 /**
  * Loads the currently selected document of a markdown docs corpus (`doc`, resolved

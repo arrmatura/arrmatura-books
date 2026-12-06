@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { coverSvg, wrap } from "../cover";
+import { coverSvg } from "../impl/coverSvg";
+import { wrap } from "../impl/wrap";
 
 describe("wrap", () => {
   test("fills each line greedily up to the width", () => {

@@ -34,20 +34,16 @@ All paths are relative to the content repo root.
 
 | File | Concern |
 | --- | --- |
-| `build.ts` | CLI, flags, the `ContentModel` hook, building the book |
-| `context.ts` | `ROOT`, `BUILD`, `DIAGRAMS`, `SITE_CSS`, the `Site` type, `resolveSite()`, shared helpers |
-| `assemble.ts` | frontmatter, titles, link rewriting, document anchors, reading order |
-| `markdown.ts` | line transforms that skip fenced code: setext to ATX, heading ids and levels, breaks, void tags |
+| `build.ts` | CLI, flags, the `ContentModel` hook, building the book, the pandoc calls (`render`) and `verifyAnchors`, `resolveSite()` |
+| `context.ts` | `ROOT`, `BUILD`, `DIAGRAMS`, `SITE_CSS`, the `Site` type, the paths of the kit's own files |
+| `index.ts` | the kit's helpers for a content repo's `book/content.ts`: the markdown transforms, `outsideFences`, `slugify`, `relativePosix`, `topHeading`, `duplicateAnchors`, the `Site` and `Document` types |
+| `addHeadingIds.ts`, `closeVoidTags.ts`, `normalizeThematicBreaks.ts`, `scopeFootnotes.ts`, `setextToAtx.ts`, `shiftHeadings.ts`, `startOnANewPage.ts`, `topHeading.ts`, `duplicateAnchors.ts`, `outsideFences.ts` | line transforms that skip fenced code, one function per file |
 | `fencedLines.ts`, `slugify.ts`, `splitFrontmatter.ts`, `errorMessage.ts` | what the book and the `scripts/` checks share, so they read markdown alike: CommonMark fences, GitHub's anchors, frontmatter, error text |
-| `impl/` | helpers only the book uses: `outsideFences` (skips CommonMark fences), `namesMissingFont` |
-| `diagrams.ts` | ```` ```svg ```` extraction, the diagram pages and their Chrome runs |
+| `impl/` | one function per file, used only by the book: `assemble` (links, anchors), `collectDocuments` (titles, reading order), `resolveDiagrams` (```` ```svg ```` extraction, the diagram pages, their Chrome runs), `buildCover` and `coverSvg` (the cover and its cache), `screenshot` and `chromeArgs` (headless Chrome), `rasterHash`, `wrap`, `namesMissingFont` |
 | `diagram-page.ts` | browser entry, bundled per run: draws one diagram with the markdown kit |
-| `raster.ts` | headless Chrome: screenshot a page, dump its DOM, rasterize an SVG |
-| `cover.ts` | the cover SVG and its cache |
-| `render.ts` | the PDF preamble, `verifyAnchors`, the pandoc calls |
 | `table-widths.lua`, `table-rules.lua`, `code-breaks.lua`, `epub.css` | pandoc filters and the EPUB stylesheet |
 
-`resolveSite()` checks the inputs and returns a `Site` object that carries `name`, `src`
+`resolveSite()` (in `build.ts`) checks the inputs and returns a `Site` object that carries `name`, `src`
 (the repo root), `docs`, `build` and `coverPhoto`, all absolute, and the pandoc `metadata`
 object, to whatever needs them.
 
@@ -61,7 +57,7 @@ The defaults read a plain docs tree. A repo whose pages need more (app links, ap
 | `assemble(documents, site)` | turning them into one markdown document |
 | `pandocArgs(target)` | nothing: extra arguments after the kit's for `"epub"` or `"pdf"`. A repeated flag (`--toc-depth`, `--split-level`) wins; a `-V header-includes=` adds to the kit's preamble, so a `\definecolor` there overrides the kit's colour |
 
-The module imports the kit's helpers (`markdown.ts`, `context.ts`) by relative path, `../../../libs/arrmatura-books/book/…`, so it shares their module instances. taalmoed's is the worked example.
+The module imports the kit's helpers from `book/index.ts` by relative path, `../../../libs/arrmatura-books/book`, so it shares their module instances. taalmoed's is the worked example.
 
 ## What it does that pandoc cannot
 

@@ -8,16 +8,39 @@
  * and screenshotted to PNG, cached in build/diagrams.
  */
 
-import { createHash } from "node:crypto";
+import { spawn } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import { getEsbuildOptions } from "arrmatura-web/getEsbuildOptions";
 import * as esbuild from "esbuild";
-import { DIAGRAM_PAGE, DIAGRAMS, ROOT, relativePosix, SITE_CSS, warn } from "./context";
-import { errorMessage } from "./errorMessage";
-import { CHROME, dumpDom, screenshot } from "./raster";
+import { CHROME, RASTER_TIMEOUT_MS } from "../consts";
+import { DIAGRAM_PAGE, DIAGRAMS, ROOT, SITE_CSS } from "../context";
+import { errorMessage } from "../errorMessage";
+import { relativePosix } from "../relativePosix";
+import { chromeArgs } from "./chromeArgs";
+import { rasterHash } from "./rasterHash";
+import { screenshot } from "./screenshot";
+
+/**
+ * Replace every ```svg block with a rendered PNG.
+ *
+ * Returns the markdown, how many blocks became images, and how many of those cost a
+ * render rather than a cache hit.
+ */
+export async function resolveDiagrams(
+  markdown: string
+): Promise<{ markdown: string; diagrams: number; rendered: number }> {
+  const sources = extractDiagrams(markdown);
+  if (!sources.length) return { markdown, diagrams: 0, rendered: 0 };
+  const { paths, rendered } = await renderDiagrams(sources);
+  const unresolved = paths.filter((image) => image === null).length;
+  if (unresolved) {
+    console.error(`  warning: ${unresolved} of ${sources.length} diagrams did not render and stay as code blocks`);
+  }
+  return { markdown: replaceDiagrams(markdown, paths), diagrams: sources.length - unresolved, rendered };
+}
 
 // Scale 3 is legible in print without being heavy.
 const DIAGRAM_SCALE = 3;
@@ -33,26 +56,8 @@ const CONCURRENCY = 4;
 const SVG_FENCE_RE = /^```[ \t]*svg[ \t]*\n([\s\S]*?)\n[ \t]*```[ \t]*$/gm;
 
 /** The source of every ```svg block, in document order. */
-export function extractDiagrams(markdown: string): string[] {
+function extractDiagrams(markdown: string): string[] {
   return [...markdown.matchAll(SVG_FENCE_RE)].map((match) => match[1]);
-}
-
-/**
- * The name of a rasterized image: a digest of the source it was rendered from.
- *
- * Content-addressing gives the cache for free — an unchanged source is already on
- * disk and is never re-rendered, and an edited one cannot be confused with its own
- * earlier version. Callers fold the render scale into what they hash, because
- * otherwise retuning a scale would serve every old PNG as a hit forever. Trailing
- * whitespace is normalized away so a cosmetic edit does not cost a render.
- */
-export function rasterHash(source: string): string {
-  const normalized = source
-    .trim()
-    .split("\n")
-    .map((line) => line.replace(/\s+$/, ""))
-    .join("\n");
-  return createHash("sha256").update(normalized).digest("hex").slice(0, 12);
 }
 
 /** Where a diagram's PNG lives. Under build/, so it is a build artifact. */
@@ -67,7 +72,7 @@ function diagramPath(source: string): string {
  * a code block, so a renderer that is missing or broken degrades the output instead
  * of failing the build.
  */
-export function replaceDiagrams(markdown: string, images: (string | null)[]): string {
+function replaceDiagrams(markdown: string, images: (string | null)[]): string {
   const sources = extractDiagrams(markdown);
   if (images.length !== sources.length) {
     throw new Error(`${sources.length} svg blocks but ${images.length} images`);
@@ -118,7 +123,7 @@ async function rasterizeDiagram(page: string, destination: string, profile: stri
   const error = /\bdata-error="([^"]*)"/.exec(dom)?.[1];
   if (error) {
     const lines = decodeURIComponent(error).replaceAll("\n", "\n    ");
-    warn(`  warning: a diagram has errors, so it stays a code block\n    ${lines}`);
+    console.error(`  warning: a diagram has errors, so it stays a code block\n    ${lines}`);
     return false;
   }
   const drawn = /\bdata-size="(\d+) (\d+)"/.exec(dom);
@@ -136,7 +141,9 @@ async function bundleDiagramPage(outdir: string): Promise<string | null> {
     );
     return path.join(outdir, "page.js");
   } catch (error) {
-    warn(`  warning: the diagram page did not bundle, so diagrams stay as code blocks\n${errorMessage(error)}`);
+    console.error(
+      `  warning: the diagram page did not bundle, so diagrams stay as code blocks\n${errorMessage(error)}`
+    );
     return null;
   }
 }
@@ -150,12 +157,14 @@ async function bundleDiagramPage(outdir: string): Promise<string | null> {
  */
 async function runChrome(jobs: [string, string][]): Promise<void> {
   if (!fs.existsSync(CHROME)) {
-    warn("  warning: Chrome is missing, so diagrams stay as code blocks");
+    console.error("  warning: Chrome is missing, so diagrams stay as code blocks");
     return;
   }
   if (!fs.existsSync(SITE_CSS)) {
     const css = relativePosix(ROOT, SITE_CSS);
-    warn(`  warning: ${css} is missing, so diagrams stay as code blocks; run the site's \`npm run build:css\``);
+    console.error(
+      `  warning: ${css} is missing, so diagrams stay as code blocks; run the site's \`npm run build:css\``
+    );
     return;
   }
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "book-diagrams-"));
@@ -202,20 +211,23 @@ async function renderDiagrams(sources: string[]): Promise<{ paths: (string | nul
 }
 
 /**
- * Replace every ```svg block with a rendered PNG.
+ * The page at `url` as Chrome serializes it once its scripts have run, or null.
  *
- * Returns the markdown, how many blocks became images, and how many of those cost a
- * render rather than a cache hit.
+ * Unlike a screenshot, --dump-dom prints and exits, so the exit is what is waited
+ * on; the timeout is the same backstop.
  */
-export async function resolveDiagrams(
-  markdown: string
-): Promise<{ markdown: string; diagrams: number; rendered: number }> {
-  const sources = extractDiagrams(markdown);
-  if (!sources.length) return { markdown, diagrams: 0, rendered: 0 };
-  const { paths, rendered } = await renderDiagrams(sources);
-  const unresolved = paths.filter((image) => image === null).length;
-  if (unresolved) {
-    warn(`  warning: ${unresolved} of ${sources.length} diagrams did not render and stay as code blocks`);
-  }
-  return { markdown: replaceDiagrams(markdown, paths), diagrams: sources.length - unresolved, rendered };
+async function dumpDom(url: string, profile: string, args: string[] = []): Promise<string | null> {
+  if (!fs.existsSync(CHROME)) return null;
+  const child = spawn(CHROME, [...chromeArgs(profile), ...args, "--dump-dom", url], {
+    stdio: ["ignore", "pipe", "ignore"],
+    cwd: ROOT,
+  });
+  let dom = "";
+  child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+    dom += chunk;
+  });
+  const timer = setTimeout(() => child.kill(), RASTER_TIMEOUT_MS);
+  const code = await new Promise<number | null>((resolve) => child.on("close", resolve));
+  clearTimeout(timer);
+  return code === 0 ? dom : null;
 }
