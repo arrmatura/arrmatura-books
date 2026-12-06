@@ -5,7 +5,7 @@
   <LocalStorage Ref="localStorage" />
   <StoredData Ref="treeState" />
   <BrowserService Ref="browser" />
-  <OnMount If="{@browser.isMobile}" action="-> @localStorage.collapsed = true" />
+  <Connector If="{@browser.isMobile}" trigger="1" change="-> @localStorage.collapsed = true" />
 
   <div class="flex flex-col h-screen" >
     <DocsService Ref="docs"
