@@ -43,10 +43,11 @@
 
     <div class="pl-3 border-l border-base-300 ml-3.5 flex flex-col gap-0.5 mt-0.5"
       If="open">
-      <Dynamic As="DocsTree.{capitalize(item.type)}"
-        Props="{item}"
-        open="{@bookIndex.openPath[item.id] || @treeState.data[item.id]}"
-        Each="item of nodes" />
+      <Each item="item" of="{nodes}">
+        <Dynamic As="DocsTree.{capitalize(item.type)}"
+          Props="{item}"
+          open="{@bookIndex.openPath[item.id] || @treeState.data[item.id]}" />
+      </Each>
     </div>
   </div>
 </Component>

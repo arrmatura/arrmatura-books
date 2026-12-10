@@ -85,16 +85,19 @@
     <Card class="mb-2 bg-base-200 border border-base-300">
       <MarkdownView text="{data.question}" />
       <View class="gap-3">
-        <Quiz-Answer
-          Each="answer of data.answers"
-          Props="{answer}"
-          selectedId="{selectedId}"
-        />
+        <Each item="answer" of="{data.answers}">
+          <Quiz-Answer
+            Props="{answer}"
+            selectedId="{selectedId}"
+          />
+        </Each>
       </View>
     </Card>
     <Bar wrap="true" align="center" class="gap-2">
-      <Btn mode="outline" size="sm" Each="t of data.topics" text="{t.name}"
-        click="-> @service.selectTopic(t.id)" />
+      <Each item="t" of="{data.topics}">
+        <Btn mode="outline" size="sm" text="{t.name}"
+          click="-> @service.selectTopic(t.id)" />
+      </Each>
       <Badge If="data.failedCount" type="warning" mode="soft" size="sm"
         text="failed {data.failedCount}×" />
     </Bar>

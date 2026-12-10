@@ -8,14 +8,18 @@
     class="max-h-[calc(100vh-7rem)] overflow-y-auto text-sm {class}">
     <p class="mb-2 font-semibold text-base-content/60">On this page</p>
     <ul class="flex flex-col border-l border-base-300">
-      <li Each="topic of @docs.outline">
-        <This-Link item="{topic}" />
-        <ul If="{topic.children.length}" class="pl-3">
-          <li Each="sub of topic.children">
-            <This-Link item="{sub}" />
-          </li>
-        </ul>
-      </li>
+      <Each item="topic" of="{@docs.outline}">
+        <li>
+          <This-Link item="{topic}" />
+          <ul If="{topic.children.length}" class="pl-3">
+            <Each item="sub" of="{topic.children}">
+              <li>
+                <This-Link item="{sub}" />
+              </li>
+            </Each>
+          </ul>
+        </li>
+      </Each>
     </ul>
   </nav>
 

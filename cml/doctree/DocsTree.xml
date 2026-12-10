@@ -12,8 +12,9 @@
   <ErrorMessage If="@bookIndex.error" error="{@bookIndex.error}" class="m-2" />
 
   <nav class="flex flex-col text-sm select-none">
-    <Dynamic As="DocsTree.{capitalize(item.type)}" Props="{item}"
-      open="{@bookIndex.openPath[item.id] || @treeState.data[item.id]}"
-      Each="item of @bookIndex.nodes" />
+    <Each item="item" of="{@bookIndex.nodes}">
+      <Dynamic As="DocsTree.{capitalize(item.type)}" Props="{item}"
+        open="{@bookIndex.openPath[item.id] || @treeState.data[item.id]}" />
+    </Each>
   </nav>
 </Component>
