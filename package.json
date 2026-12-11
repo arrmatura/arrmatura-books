@@ -37,8 +37,8 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@happy-dom/global-registrator": "^21.0.4",
-    "arrmatura-configs": "file:../arrmatura-configs",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "arrmatura-support": "file:../arrmatura-support"
   },
   "peerDependencies": {
     "@types/bun": "^1.4.4",
