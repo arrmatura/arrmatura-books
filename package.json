@@ -35,7 +35,7 @@
     "release": "arrmatura-support release"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.10",
     "@happy-dom/global-registrator": "^21.0.4",
     "arrmatura-configs": "file:../arrmatura-configs",
     "esbuild": "^0.28.2"
