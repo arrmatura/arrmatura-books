@@ -39,7 +39,7 @@ describe("check-terms", () => {
   });
 
   test("other forms of a defined term pass: number, irregular plural, joined words", () => {
-    const text = `${SPACE}\nPartial order / PO\n: a law.\n\nStrelka\n: an arrow.\n\n\`Spaces\`, an \`Axis\`, \`PartialOrder\`, \`PO\`, \`Strelkaw\`.\n`;
+    const text = `${SPACE}\nPartial order / PO\n: a law.\n\nLeaf\n: a node.\n\n\`Spaces\`, an \`Axis\`, \`PartialOrder\`, \`PO\`, \`Leaves\`.\n`;
     expect(check({ "a.md": text }).status).toBe(0);
   });
 

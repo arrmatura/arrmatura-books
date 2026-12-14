@@ -8,7 +8,7 @@
 // `(…)` or `*(…)*` is a gloss, not part of the name) or by a bold code span (`=: **`Axes`**`,
 // `called **`Predicate`**`), or by the bold lead of a table row or a list item (`| **Root** |`,
 // `- **Name** — gloss`). Its other forms count too: the other number (`Points`, `Axis` for `Axes`,
-// `Leaves` for `Leaf`, the book's own `Strelkaw` for `Strelka`) and, for a name of several words, the one word a formula writes
+// `Leaves` for `Leaf`) and, for a name of several words, the one word a formula writes
 // (`PartialOrder` for `Partial order`). On its own page, a parameter of a formula (`Hover` in
 // `> `⊆ <Hover> { … }``) counts as defined.
 //
@@ -39,8 +39,8 @@ function namesOf(term: string): string[] {
 
 /** `name` in every spelling a page may use: its other number, an irregular plural, and its words joined. */
 function formsOf(name: string): string[] {
-  const irregular = [/is$/, /es$/, /f$/, /ves$/, /a$/, /aw$/].flatMap((re, i) =>
-    re.test(name) ? [name.replace(re, ["es", "is", "ves", "f", "aw", "a"][i])] : []
+  const irregular = [/is$/, /es$/, /f$/, /ves$/].flatMap((re, i) =>
+    re.test(name) ? [name.replace(re, ["es", "is", "ves", "f"][i])] : []
   );
   const joined = name.includes(" ") ? [name.replace(/ (\p{L})/gu, (_, c: string) => c.toUpperCase())] : [];
   return [...aliases(name), ...irregular, ...joined];
