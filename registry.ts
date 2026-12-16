@@ -13,6 +13,7 @@ export { default as DocsTree } from "./cml/doctree/DocsTree.xml";
 export { default as DocsTree_Dir } from "./cml/doctree/DocsTree.Dir.xml";
 export { default as DocsTree_File } from "./cml/doctree/DocsTree.File.xml";
 export { default as MDCheckbox_Book } from "./cml/markdown/MDCheckbox.Book.xml";
+export { default as MDCodespan_Book } from "./cml/markdown/MDCodespan.Book.xml";
 export { default as MDDocument_Book } from "./cml/markdown/MDDocument.Book.xml";
 export { default as MDLink_Book } from "./cml/markdown/MDLink.Book.xml";
 export { default as MDSection_Book } from "./cml/markdown/MDSection.Book.xml";

@@ -82,6 +82,12 @@ such as `../files/x.pdf` or `#anchor`, is a plain anchor the browser follows its
 host opens in a new tab. The test is `isDocHref`, which `launchBook` registers: a page that launches
 the kit's components another way registers it too.
 
+**A code span finds its term in `R.glossary`.** `MDCodespan.Book` underlines a span that names a
+glossary term, by its key or a label, and opens its definition on click; with no `glossary` resource
+every span is a plain `MDCodespan`. A book builds the glossary with `scripts/build-glossary.ts` into
+`www/glossary.json` and passes it as `launchBook({ glossary })`; the lookup is `glossaryDefinition`,
+which `launchBook` registers.
+
 ## Development
 
 ```bash

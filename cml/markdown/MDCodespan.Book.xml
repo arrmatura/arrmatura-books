@@ -1,0 +1,20 @@
+<Component id="MDCodespan.Book">
+  <Signature purpose="Docs-site code span that shows a glossary term's definition"
+    description="Docs-site override of the default MDCodespan: a span that names a term of R.glossary (by its key or a label, see glossaryDefinition) is underlined, and a click opens its definition in a popover; any other span renders as MDCodespan."
+    group="Books">
+    <Prop id="text" type="string" description="Raw text between the backticks" />
+  </Signature>
+  <Fragment If="glossaryDefinition(R.glossary, text)">
+    <Then>
+      <Popover class="underline decoration-dotted underline-offset-4" title="{text}: definition">
+        <MDCodespan text="{text}" />
+        <div Slot="popover">
+          <MarkdownView class="p-2" text="{glossaryDefinition(R.glossary, text)}" />
+        </div>
+      </Popover>
+    </Then>
+    <Else>
+      <MDCodespan text="{text}" />
+    </Else>
+  </Fragment>
+</Component>
