@@ -30,7 +30,7 @@ describe("check-terms", () => {
     const { status, output } = check({ "a.md": `${SPACE}\nA \`Zzmissing\` here.\n` });
     expect(status).toBe(1);
     expect(output).toContain("a.md:6: `Zzmissing` is defined on no page");
-    expect(output).toContain("1 undefined term(s)");
+    expect(output).toContain("1 term error(s)");
   });
 
   test("an entry, a bold code span, a table lead and a list lead each define a term", () => {
@@ -52,6 +52,16 @@ describe("check-terms", () => {
   test("`--also` reads another book for definitions, not for references", () => {
     const other = tree({ "x.md": `${SPACE}\nA \`Zzmissing\` there.\n` });
     expect(check({ "a.md": "A `Space` here.\n" }, ["--also", other.dir]).status).toBe(0);
+  });
+
+  test("a term two entries define fails, on one page, on two, or across `--also`", () => {
+    expect(check({ "a.md": `${SPACE}\n${SPACE}` }).output).toContain("`Space` is defined twice: ");
+    expect(check({ "a.md": SPACE, "b.md": SPACE }).status).toBe(1);
+    const other = tree({ "x.md": SPACE });
+    expect(check({ "a.md": SPACE }, ["--also", other.dir]).output).toContain("`Space` is defined twice: ");
+    expect(check({ "a.md": "A `Space` here.\n" }, ["--also", tree({ "x.md": SPACE, "y.md": SPACE }).dir]).status).toBe(
+      0
+    );
   });
 
   test("variables, symbols and formula lines are not terms", () => {

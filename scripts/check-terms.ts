@@ -1,5 +1,5 @@
 /// <reference types="node" />
-// Fails on a term in code style that no page defines. Run in the content repo, as its
+// Fails on a term in code style that no page defines, and on a term two entries define. Run in the content repo, as its
 // `npm run check:terms`:
 //
 //   git ls-files 'docs/*.md' | xargs bun ../../libs/arrmatura-books/scripts/check-terms.ts [--also <dir>]...
@@ -14,6 +14,9 @@
 //
 // A reference is a code span in prose, outside fences and `> formula` lines, that reads as a name:
 // capitalized words with a lowercase letter, so `Z`, `DOM` and `A ⊆ B` are left alone.
+//
+// A term is defined once: two definition-list entries naming it fail, on one page or two, `--also` pages
+// included, when one of them is on a checked page.
 //
 // `--also <dir>` reads every markdown file under `dir` for definitions only: a book that continues
 // another one passes the other's `docs` folder.
@@ -73,11 +76,22 @@ function main(args: string[]): number {
   const texts = new Map(paths.map((path) => [path, readFileSync(path, "utf8")]));
 
   const defined = new Set<string>();
-  for (const text of [...texts.values(), ...also.map((path) => readFileSync(path, "utf8"))]) {
+  const entries = new Map<string, string[]>();
+  const sources: [string, string][] = [
+    ...texts,
+    ...also.map((path) => [path, readFileSync(path, "utf8")] as [string, string]),
+  ];
+  for (const [path, text] of sources) {
     for (const name of definedIn(text)) for (const form of formsOf(name)) defined.add(form);
+    for (const row of parse(text).rows)
+      for (const name of namesOf(row.term)) entries.set(name, [...(entries.get(name) ?? []), `${path}:${row.line}`]);
   }
 
   const errors: string[] = [];
+  for (const [name, places] of entries) {
+    if (places.length > 1 && places.some((place) => texts.has(place.slice(0, place.lastIndexOf(":")))))
+      errors.push(`\`${name}\` is defined twice: ${places.join(", ")}`);
+  }
   for (const [path, text] of texts) {
     const parameters = new Set(parametersIn(text));
     for (const [lineno, line] of proseLines(text)) {
@@ -95,7 +109,7 @@ function main(args: string[]): number {
     return 0;
   }
   for (const error of errors) console.log(`  - ${error}`);
-  console.log(`\n${errors.length} undefined term(s) in ${paths.length} file(s).`);
+  console.log(`\n${errors.length} term error(s) in ${paths.length} file(s).`);
   return 1;
 }
 
