@@ -33,9 +33,12 @@ function definitionAt(lines: string[], start: number): string {
 /**
  * Every other spelling of `term`: its singular or plural, or, for an `A (B)` or `A/B` term, each
  * name it goes by in both — `Identity Provider (IdP)` -> `Identity Provider`, `Identity Providers`, `IdP`, `IdPs`.
+ * Its markup goes first: emphasis and escaped stars, and a trailing type parameter — `Set *(Sito)*` reads
+ * as `Set (Sito)`, `Array<X>` as `Array`.
  */
 function labelsOf(term: string): string[] {
-  const names = (term.match(/^(.+?)\s*\((.+)\)$/)?.slice(1) ?? [term])
+  const plain = term.replace(/\\?\*/g, "").replace(/<[^<>]*>$/, "");
+  const names = (plain.match(/^(.+?)\s*\((.+)\)$/)?.slice(1) ?? [plain])
     .flatMap((name) => name.split(/\s*\/\s*/))
     .map((name) => name.replaceAll("`", ""));
   const forms = names.flatMap(aliases);
