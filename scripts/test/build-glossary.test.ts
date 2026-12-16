@@ -39,4 +39,28 @@ describe("build-glossary", () => {
       "Array<X>": ["Array"],
     });
   });
+
+  test("a `*DEF*:` sentence defines each term it calls in bold code, outside code fences", () => {
+    const text = [
+      "*DEF*: a `Spond` reached in steps *called* **`constructive`**, *otherwise* **`divergent`**.\n",
+      "*DEF*: a [`Spond`](b.md) of a `Set` *called* **`Element`** *(Druska)*.\n",
+      "*DEF*: an `Aton` *holds* at `x`.\n",
+      "```\n*DEF*: *called* **`Fenced`**\n```\n",
+      "Two `Elements`.\n",
+    ].join("\n");
+    const glossary = build(text);
+    expect(Object.keys(glossary)).toEqual(["constructive", "divergent", "Element"]);
+    expect(glossary.divergent.definition).toBe(
+      "a `Spond` reached in steps *called* **`constructive`**, *otherwise* **`divergent`**."
+    );
+    expect(glossary.Element).toEqual({
+      labels: ["Elements"],
+      definition: "a `Spond` of a `Set` *called* **`Element`** *(Druska)*.",
+    });
+  });
+
+  test("a `*DEF*:` sentence and a definition list entry of one term keep the earlier line", () => {
+    const text = "*DEF*: the input *called* **`Arg`**.\n\nArg\n: a later definition\n";
+    expect(build(text).Arg.definition).toBe("the input *called* **`Arg`**.");
+  });
 });

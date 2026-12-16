@@ -10,8 +10,10 @@
 // they resolve against the defining file and not against the page that shows the definition. Each
 // term is one key, as written, holding its `definition` and its `labels`: the other spellings of it
 // that the docs write as a code span, so the reader, `glossaryDefinition`, only matches text.
+// A `*DEF*:` paragraph defines each term it calls in bold code too (see `calledEntries`).
 
 import { readFileSync, writeFileSync } from "node:fs";
+import { fencedLines } from "../book/fencedLines";
 import type { Glossary } from "../src/types";
 import { aliases } from "./impl/aliases";
 import { parse } from "./impl/parse";
@@ -21,6 +23,12 @@ const GLOSSARY_FILE = "www/glossary.json";
 const RELATIVE_LINK_RE = /\[([^\]]+)\]\((?!https?:)[^)]*\)/g;
 const CODE_SPAN_RE = /`([^`\n]+)`/g;
 
+const DEF_RE = /^\*DEF\*:\s+/;
+const CALLED_TERM_RE = /\*\*`([^`\n]+)`\*\*/g;
+
+/** One glossary entry as a page writes it: the term, its definition and the line it opens on. */
+type Entry = { term: string; definition: string; line: number; labels: string[] };
+
 /** The markdown of the definition opening at `start`: its first line and its indented blocks. */
 function definitionAt(lines: string[], start: number): string {
   const body = [lines[start].replace(/^:\s+/, "")];
@@ -28,6 +36,27 @@ function definitionAt(lines: string[], start: number): string {
     body.push(lines[index].replace(/^ {1,4}/, ""));
   }
   return body.join("\n").trimEnd().replace(RELATIVE_LINK_RE, "$1");
+}
+
+/**
+ * The entries of each `*DEF*:` paragraph outside code fences: every term it calls in bold code,
+ * `*called* **`constructive`**, *otherwise* **`divergent`**`, defined by the whole paragraph. A
+ * called term is a bare name, so its labels are its other number alone, not `labelsOf`'s `A (B)` names.
+ */
+function calledEntries(lines: string[]): Entry[] {
+  const fenced = fencedLines(lines);
+  return lines.flatMap((text, index) => {
+    if (fenced[index] || !DEF_RE.test(text)) return [];
+    const body = [text.replace(DEF_RE, "")];
+    for (let next = index + 1; next < lines.length && lines[next].trim(); next++) body.push(lines[next]);
+    const definition = body.join("\n").trimEnd().replace(RELATIVE_LINK_RE, "$1");
+    return [...definition.matchAll(CALLED_TERM_RE)].map(([, term]) => ({
+      term,
+      definition,
+      line: index + 1,
+      labels: aliases(term).filter((form) => form !== term),
+    }));
+  });
 }
 
 /**
@@ -54,15 +83,18 @@ function main(paths: string[]) {
   for (const [index, path] of paths.entries()) {
     const text = texts[index];
     const lines = splitLines(text);
-    for (const { term, line } of parse(text).rows) {
+    const listed = parse(text).rows.map(({ term, line }): Entry => {
+      return { term, line, definition: definitionAt(lines, line - 1), labels: labelsOf(term) };
+    });
+    const entries = [...listed, ...calledEntries(lines)].sort((a, b) => a.line - b.line);
+    for (const { term, line, definition, labels } of entries) {
       const source = sources.get(term);
       if (source) {
         console.log(`  - '${term}': kept ${source}, dropped ${path}:${line}`);
         continue;
       }
       sources.set(term, `${path}:${line}`);
-      const labels = labelsOf(term).filter((label) => spans.has(label));
-      glossary[term] = { labels, definition: definitionAt(lines, line - 1) };
+      glossary[term] = { labels: labels.filter((label) => spans.has(label)), definition };
     }
   }
 
