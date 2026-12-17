@@ -23,12 +23,14 @@ import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PANDOC_READER } from "./consts";
 import {
+  ATON_SYNTAX,
   BUILD,
   CODE_BREAKS,
   CONTENT,
   COVER_COLORS,
   DIAGRAMS,
   EPUB_CSS,
+  HIGHLIGHT_THEME,
   type Metadata,
   ROOT,
   type Site,
@@ -240,6 +242,9 @@ function render(
     "--output", outPath,
     // Before table-rules.lua, which turns each table into raw LaTeX.
     "--lua-filter", TABLE_WIDTHS,
+    // ```aton fences in the site's colours: a "Name" head, the marks, brackets, other symbols, a // comment.
+    "--syntax-definition", ATON_SYNTAX,
+    "--syntax-highlighting", HIGHLIGHT_THEME,
   ];
   if (target === "pdf") {
     // biome-ignore format: each flag beside its value

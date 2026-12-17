@@ -30,6 +30,11 @@ export const CODE_BREAKS = path.join(BOOK_DIR, "code-breaks.lua");
 
 export const EPUB_CSS = path.join(BOOK_DIR, "epub.css");
 
+// The Aton notation for pandoc's highlighter, and the code colours: pygments with the site's Aton colours.
+export const ATON_SYNTAX = path.join(BOOK_DIR, "aton.xml");
+
+export const HIGHLIGHT_THEME = path.join(BOOK_DIR, "highlight.theme");
+
 export const DIAGRAM_PAGE = path.join(BOOK_DIR, "diagram-page.ts");
 
 // The content repo's own content model, optional: see ContentModel in build.ts.

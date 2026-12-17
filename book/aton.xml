@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+  The Aton notation (almaat's 01-aton/000-notation.md) for pandoc's highlighter, in the colours of the site's
+  ```aton fences (arrmatura-markdown's atonTokens): a "Name" head, the marks := :: ->, brackets, other symbols,
+  and a // comment. Bound names are the site's alone: a syntax file cannot tell them from free ones.
+-->
+<language name="Aton" section="Scientific" version="1" kateversion="5.0" extensions="*.aton" license="MIT">
+  <highlighting>
+    <contexts>
+      <context name="Formula" attribute="Normal" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="Comment" char="/" char1="/" />
+        <RangeDetect attribute="Head" context="#stay" char="&quot;" char1="&quot;" />
+        <StringDetect attribute="Mark" context="#stay" String=":=" />
+        <StringDetect attribute="Mark" context="#stay" String="::" />
+        <StringDetect attribute="Mark" context="#stay" String="-&gt;" />
+        <AnyChar attribute="Bracket" context="#stay" String="()[]{}" />
+        <RegExpr attribute="Normal" context="#stay" String="[@⊤⊥]|[\p{L}\p{N}][\p{L}\p{N}\p{M}'₋₊]*(-\p{L}[\p{L}\p{N}]*)*" />
+        <RegExpr attribute="Symbol" context="#stay" String="[^\p{L}\p{N}\s()\[\]{}&quot;'@⊤⊥\-]+" />
+      </context>
+      <context name="Comment" attribute="Comment" lineEndContext="#pop" />
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal" defStyleNum="dsNormal" />
+      <itemData name="Comment" defStyleNum="dsComment" />
+      <itemData name="Head" defStyleNum="dsString" />
+      <itemData name="Mark" defStyleNum="dsKeyword" />
+      <itemData name="Bracket" defStyleNum="dsSpecialChar" />
+      <itemData name="Symbol" defStyleNum="dsOperator" />
+    </itemDatas>
+  </highlighting>
+  <general>
+    <comments>
+      <comment name="singleLine" start="//" />
+    </comments>
+  </general>
+</language>
