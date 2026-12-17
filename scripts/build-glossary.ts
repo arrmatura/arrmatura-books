@@ -3,7 +3,7 @@
 // check-glossary.ts for the syntax), mapped to its definition as markdown. Run in the content repo,
 // as its `npm run glossary`:
 //
-//   git ls-files 'docs/*.md' | xargs arrmatura-books build-glossary
+//   find docs -name '*.md' | sort | xargs arrmatura-books build-glossary
 //
 // A term defined in several files keeps its first definition in the given order, so the earliest
 // chapter wins; each one dropped prints as a note. Relative links are reduced to their text, since

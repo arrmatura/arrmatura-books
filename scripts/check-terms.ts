@@ -2,7 +2,7 @@
 // Fails on a term in code style that no page defines, and on a term two entries define. Run in the content repo, as its
 // `npm run check:terms`:
 //
-//   git ls-files 'docs/*.md' | xargs arrmatura-books check-terms [--also <dir>]...
+//   find docs -name '*.md' | sort | xargs arrmatura-books check-terms [--also <dir>]...
 //
 // A term is defined by a definition-list entry (`Space *(Prastora)*` defines `Space`; a trailing
 // `(…)` or `*(…)*` is a gloss, not part of the name) or by a bold code span (`=: **`Axes`**`,
