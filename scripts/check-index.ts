@@ -2,7 +2,7 @@
 // Validates the index pages of a content repo's docs. Run in the content repo, as its
 // `npm run check:index`:
 //
-//   git ls-files 'docs/*.md' | xargs bun ../../libs/arrmatura-books/scripts/check-index.ts
+//   git ls-files 'docs/*.md' | xargs arrmatura-books check-index
 //
 // Two rules hold for every `index.md` among the files it is given:
 //

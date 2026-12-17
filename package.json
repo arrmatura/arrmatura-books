@@ -11,6 +11,9 @@
       "import": "./index.ts"
     }
   },
+  "bin": {
+    "arrmatura-books": "bin/index.ts"
+  },
   "esbuild": {
     "entryPoints": {
       "index": "index.ts"

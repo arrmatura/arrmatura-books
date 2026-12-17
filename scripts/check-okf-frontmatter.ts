@@ -2,7 +2,7 @@
 // Validates OKF v0.2 frontmatter on a content repo's docs (see its CLAUDE.md). Run in the content
 // repo, as its `npm run check:frontmatter`:
 //
-//   git ls-files 'docs/*.md' | xargs bun ../../libs/arrmatura-books/scripts/check-okf-frontmatter.ts
+//   git ls-files 'docs/*.md' | xargs arrmatura-books check-okf-frontmatter
 
 import { readFileSync } from "node:fs";
 import { errorMessage } from "../book/errorMessage";
