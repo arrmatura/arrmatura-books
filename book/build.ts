@@ -364,7 +364,7 @@ const PDF_DEFINITION_LIST =
 // these symbols, in text only, and leaves maths alone. 4095 is the boundary class; a
 // symbol of one fallback right after one of the other switches straight across.
 const PDF_FALLBACKS: [font: string, chars: string][] = [
-  ["DejaVuSans.ttf", "⇒⊢⊤⊥⋀⋁⋂⋃∖∣⟹⟺ℝₖₙ"],
+  ["DejaVuSans.ttf", "⇒⊢⊤⊥⋀⋁⋂⋃∖∣⟹⟺ℝₖₙ➔"],
   ["STIXTwoMath-Regular.otf", "⨉𝟙"],
 ];
 
