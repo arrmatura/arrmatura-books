@@ -192,9 +192,11 @@ a lower- and an upper-case letter, and leaves code under 12 characters alone. `s
 which breaks between any two characters, cannot be used: it fails on the `\^{}` pandoc
 writes for a caret.
 
-Code blocks take their colours from `highlight.theme`: pandoc's `pygments` with five token styles changed for ```` ```aton ```` fences, which `aton.xml` defines for pandoc. A `"Name"` head is red and bold, the marks `:=`, `::`, `->` purple and bold, brackets amber, other symbols magenta, a `//` comment grey italic: the site's colours (arrmatura-markdown's `atonTokens`) set for paper. The site also tells bound names from free ones; a syntax file cannot.
+Code blocks take their colours from `highlight.theme`: pandoc's `pygments` with five token styles changed for ```` ```aton ```` fences, which `aton.xml` defines for pandoc. A `"Name"` head is red and bold, the marks `:=`, `::`, `->` purple and bold, brackets amber, other symbols magenta, a `//` comment grey italic: the site's colours (arrmatura-markdown's `highlight`) set for paper.
 
 The PDF sets `Times New Roman` with `Menlo` for code, the fonts verified to cover the
 box-drawing characters diagrams use. If xelatex reports either missing, the PDF is built
 again without them, with those glyphs dropped and a warning; any other failure fails the
 build at once.
+
+Maths symbols neither font carries fall back to DejaVu Sans, and `⨉` and `𝟙`, which DejaVu lacks, to STIX Two Math (`PDF_FALLBACKS` in `build.ts`). A "Missing character" line in the build log names a symbol to add there.

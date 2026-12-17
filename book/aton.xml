@@ -2,8 +2,8 @@
 <!DOCTYPE language>
 <!--
   The Aton notation (almaat's 01-aton/000-notation.md) for pandoc's highlighter, in the colours of the site's
-  ```aton fences (arrmatura-markdown's atonTokens): a "Name" head, the marks := :: ->, brackets, other symbols,
-  and a // comment. Bound names are the site's alone: a syntax file cannot tell them from free ones.
+  ```aton fences (arrmatura-markdown's highlight): a "Name" head, the marks := :: ->, brackets, other symbols,
+  and a // comment.
 -->
 <language name="Aton" section="Scientific" version="1" kateversion="5.0" extensions="*.aton" license="MIT">
   <highlighting>

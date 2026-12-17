@@ -352,29 +352,48 @@ const PDF_CALLOUT =
 const PDF_DEFINITION_LIST =
   "\\usepackage{enumitem}" + "\\AtBeginEnvironment{description}{\\setlist[itemize]{leftmargin=1.2em}}";
 
-// Maths symbols that neither PDF_MAIN_FONT nor PDF_MONO_FONT carries, set in DejaVu
-// Sans instead, so they print rather than drop. No one monospace font has them all.
-// DejaVu ships with TeX Live, so it is there wherever xelatex is. A new symbol that
-// drops shows in the build log as "Missing character": add it here.
+// Maths symbols that neither PDF_MAIN_FONT nor PDF_MONO_FONT carries, set in a fallback
+// font instead, so they print rather than drop. No one monospace font has them all, nor
+// does one fallback: DejaVu Sans lacks ⨉ and 𝟙, STIX Two Math lacks ₖ and ₙ. Both ship
+// with TeX Live, so they are there wherever xelatex is. A new symbol that drops shows in
+// the build log as "Missing character": add it to the first font here that has it.
 //
 // XeTeX character classes rather than newunicodechar: that makes each symbol an
 // active character, and unicode-math redefines the active n-ary ones (⋀ ⋁ ⋂ ⋃) as
 // math operators, which then fail in text. A class switches the font around a run of
-// these symbols, in text only, and leaves maths alone. 4095 is the boundary class.
-const PDF_FALLBACK_CHARS = "⇒⊢⊤⊥⋀⋁⋂⋃∖∣⟹⟺ℝₖₙ";
+// these symbols, in text only, and leaves maths alone. 4095 is the boundary class; a
+// symbol of one fallback right after one of the other switches straight across.
+const PDF_FALLBACKS: [font: string, chars: string][] = [
+  ["DejaVuSans.ttf", "⇒⊢⊤⊥⋀⋁⋂⋃∖∣⟹⟺ℝₖₙ"],
+  ["STIXTwoMath-Regular.otf", "⨉𝟙"],
+];
 
 const hex = (char: string) => (char.codePointAt(0) ?? 0).toString(16).toUpperCase();
 
-// biome-ignore format: one preamble line per command
-const PDF_FALLBACK_FONT =
-  "\\newfontfamily\\bookfallback{DejaVuSans.ttf}" +
-  "\\XeTeXinterchartokenstate=1" +
-  "\\newXeTeXintercharclass\\bookfallbackclass" +
-  [...PDF_FALLBACK_CHARS].map((char) => `\\XeTeXcharclass"${hex(char)}=\\bookfallbackclass`).join("") +
-  "\\XeTeXinterchartoks 0 \\bookfallbackclass={\\begingroup\\bookfallback}" +
-  "\\XeTeXinterchartoks 4095 \\bookfallbackclass={\\begingroup\\bookfallback}" +
-  "\\XeTeXinterchartoks \\bookfallbackclass 0={\\endgroup}" +
-  "\\XeTeXinterchartoks \\bookfallbackclass 4095={\\endgroup}";
+/** The preamble that sets each fallback's symbols in its font: `\\bookfallbackA`, `\\bookfallbackB`, …. */
+function pdfFallbackFonts(): string {
+  const name = (i: number) => `bookfallback${String.fromCharCode(65 + i)}`;
+  const enter = (i: number) => `{\\begingroup\\${name(i)}}`;
+  const fonts = PDF_FALLBACKS.map(([font, chars], i) => {
+    const cls = `\\${name(i)}class`;
+    // biome-ignore format: one preamble line per command
+    return [
+      `\\newfontfamily\\${name(i)}{${font}}`,
+      `\\newXeTeXintercharclass${cls}`,
+      ...[...chars].map((char) => `\\XeTeXcharclass"${hex(char)}=${cls}`),
+      `\\XeTeXinterchartoks 0 ${cls}=${enter(i)}`,
+      `\\XeTeXinterchartoks 4095 ${cls}=${enter(i)}`,
+      `\\XeTeXinterchartoks ${cls} 0={\\endgroup}`,
+      `\\XeTeXinterchartoks ${cls} 4095={\\endgroup}`,
+    ].join("");
+  });
+  const crossings = PDF_FALLBACKS.flatMap((_, i) =>
+    PDF_FALLBACKS.flatMap((_, j) =>
+      i === j ? [] : [`\\XeTeXinterchartoks \\${name(i)}class \\${name(j)}class={\\endgroup\\begingroup\\${name(j)}}`]
+    )
+  );
+  return ["\\XeTeXinterchartokenstate=1", ...fonts, ...crossings].join("");
+}
 
 // biome-ignore format: one preamble line per command
 const PDF_HEADER_INCLUDES =
@@ -385,7 +404,7 @@ const PDF_HEADER_INCLUDES =
   "\\AtBeginEnvironment{tabular}{\\small" + TABLE_PADDING + "}" +
   PDF_CALLOUT +
   PDF_DEFINITION_LIST +
-  PDF_FALLBACK_FONT;
+  pdfFallbackFonts();
 
 // The book uses box-drawing characters for diagrams and a few maths symbols in
 // prose. TeX's default Latin Modern has none of them, so the PDF needs fonts that
