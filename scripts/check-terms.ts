@@ -9,10 +9,10 @@
 // `called **`Predicate`**`), or by the bold lead of a table row or a list item (`| **Root** |`,
 // `- **Name** — gloss`). Its other forms count too: the other number (`Points`, `Axis` for `Axes`,
 // `Leaves` for `Leaf`) and, for a name of several words, the one word a formula writes
-// (`PartialOrder` for `Partial order`). On its own page, a parameter of a formula (`Hover` in
-// `> `⊆ <Hover> { … }``) counts as defined.
+// (`PartialOrder` for `Partial order`). On its own page, a parameter of a formula in an ```aton fence
+// (`Hover` in `⊆ <Hover> { … }`) counts as defined.
 //
-// A reference is a code span in prose, outside fences and `> formula` lines, that reads as a name:
+// A reference is a code span in prose, outside fences, that reads as a name:
 // capitalized words with a lowercase letter, so `Z`, `DOM` and `A ⊆ B` are left alone.
 //
 // A term is defined once: two definition-list entries naming it fail, on one page or two, `--also` pages
@@ -49,10 +49,10 @@ function formsOf(name: string): string[] {
   return [...aliases(name), ...irregular, ...joined];
 }
 
-/** The parameters the `> formula` lines of `text` name: `Hover` in `⊆ <Hover> { … }`. */
+/** The parameters the ```aton fences of `text` name: `Hover` in `⊆ <Hover> { … }`. */
 const parametersIn = (text: string): string[] =>
-  [...text.matchAll(/^>.*$/gm)].flatMap(([line]) =>
-    [...line.matchAll(/<([^<>]+)>/g)].flatMap((m) => m[1].split(",").map((part) => part.trim()))
+  [...text.matchAll(/^```aton\n([\s\S]*?)^```/gm)].flatMap(([, code]) =>
+    [...code.matchAll(/<([^<>]+)>/g)].flatMap((m) => m[1].split(",").map((part) => part.trim()))
   );
 
 /** Every name `text` defines. */
@@ -95,7 +95,6 @@ function main(args: string[]): number {
   for (const [path, text] of texts) {
     const parameters = new Set(parametersIn(text));
     for (const [lineno, line] of proseLines(text)) {
-      if (line.startsWith(">")) continue;
       for (const [, span] of line.matchAll(CODE_SPAN_RE)) {
         if (NAME_RE.test(span) && /[a-z]/.test(span) && !defined.has(span) && !parameters.has(span)) {
           errors.push(`${path}:${lineno}: \`${span}\` is defined on no page`);

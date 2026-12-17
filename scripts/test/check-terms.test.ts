@@ -21,7 +21,7 @@ function check(files: Record<string, string>, extra: string[] = []) {
   return { status: result.status, output: result.stdout };
 }
 
-const SPACE = "Space *(Prastora)*\n: a list of (sets =: **`Axes`**).\n\n> `Space<K> := { S -> S }`\n";
+const SPACE = "Space *(Prastora)*\n: a list of (sets =: **`Axes`**).\n\n```aton\nSpace<K> := { S -> S }\n```\n";
 
 describe("check-terms", () => {
   afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -29,7 +29,7 @@ describe("check-terms", () => {
   test("a term no page defines fails, with its file and line", () => {
     const { status, output } = check({ "a.md": `${SPACE}\nA \`Zzmissing\` here.\n` });
     expect(status).toBe(1);
-    expect(output).toContain("a.md:6: `Zzmissing` is defined on no page");
+    expect(output).toContain("a.md:8: `Zzmissing` is defined on no page");
     expect(output).toContain("1 term error(s)");
   });
 
@@ -44,7 +44,7 @@ describe("check-terms", () => {
   });
 
   test("a formula parameter is defined on its own page only", () => {
-    const own = `> \`⊆ <Hover> { Sub -> Hover.Sub }\`\n\nPassing through \`Hover\`.\n`;
+    const own = "```aton\n⊆ <Hover> { Sub -> Hover.Sub }\n```\n\nPassing through `Hover`.\n";
     expect(check({ "a.md": own }).status).toBe(0);
     expect(check({ "a.md": own, "b.md": "Not `Hover` here.\n" }).output).toContain("b.md:1:");
   });
@@ -65,6 +65,6 @@ describe("check-terms", () => {
   });
 
   test("variables, symbols and formula lines are not terms", () => {
-    expect(check({ "a.md": "`Z`, `DOM`, `A ⊆ B`, `non-intersecting`.\n\n> `Zzmissing`\n" }).status).toBe(0);
+    expect(check({ "a.md": "`Z`, `DOM`, `A ⊆ B`, `non-intersecting`.\n\n```aton\nZzmissing\n```\n" }).status).toBe(0);
   });
 });
