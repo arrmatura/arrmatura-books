@@ -6,8 +6,8 @@
   <BookIndexTreeService Ref="bookIndex" Props="{R.book}" docId="{@docs.doc}" read="{@treeState.data}" />
 
   <!-- An open dialog's document puts its own name there. -->
-  <div If="{!@docs.focused}" portal="docHeader" class="flex flex-1 items-center gap-3 px-2 py-3">
-    <span class="text-xl font-semibold flex-1 truncate">{R.app.name}</span>
+  <div If="{!@docs.focused}" portal="docHeader" class="flex flex-1 min-w-0 items-center gap-3 px-2 py-3">
+    <span class="text-lg md:text-xl font-semibold flex-1 truncate">{R.app.name}</span>
   </div>
 
   <div class="px-4 py-8">

@@ -8,9 +8,9 @@
   </Signature>
   <article class="md-document">
     <div portal="docHeader"
-      class="flex flex-1  items-center gap-3 px-2 py-3">
+      class="flex flex-1 min-w-0 items-center gap-3 px-2 py-3">
       <span
-        class="text-xl font-semibold flex-1 truncate">
+        class="text-lg md:text-xl font-semibold flex-1 truncate">
         {name || title || R.app.name}
       </span>
     </div>

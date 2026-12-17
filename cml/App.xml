@@ -39,7 +39,7 @@
       <div class="flex h-4 w-4
       {@docs.loading?'loading loading-spinner loading-xs text-base-content/50':''}" aria-hidden="true">
       </div>
-      <div id="docHeader" class="flex flex-row flex-1 items-center h-full overflow-hidden"></div>
+      <div id="docHeader" class="flex flex-row flex-1 min-w-0 items-center h-full overflow-hidden"></div>
       <Controls/>
     </header>
 
