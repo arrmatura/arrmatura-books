@@ -13,6 +13,9 @@ type Option = { id: string; name: string };
 /** A question is not shown again within this long, unless nothing else is left. */
 const COOLDOWN_MS = 60 * 60_000;
 
+/** A session before its first question. */
+const NEW_SESSION = { quizIndex: 0, questionNumber: 0, attemptsCount: 0, selectedAnswerId: null, quizDone: false };
+
 /** The values of `field` across `quiz`, sorted, each with its question count, after an `All` entry. */
 const optionsWithCounts = (quiz: Question[] | null, field: "topics" | "tags", allLabel: string): Option[] => {
   const counts = new Map<string, number>();
@@ -124,13 +127,7 @@ export class QuizService extends WebClientService {
   }
 
   resetFilteredSession() {
-    this.up({
-      quizIndex: 0,
-      questionNumber: 0,
-      attemptsCount: 0,
-      selectedAnswerId: null,
-      quizDone: false,
-    });
+    this.up(NEW_SESSION);
     this.nextQuestion();
   }
 
@@ -183,16 +180,7 @@ export class QuizService extends WebClientService {
   }
 
   restartQuiz() {
-    this.up({
-      quizIndex: 0,
-      questionNumber: 0,
-      attemptsCount: 0,
-      selectedAnswerId: null,
-      quizDone: false,
-      answerStatuses: {},
-      failedCounts: {},
-      shownAt: {},
-    });
+    this.up({ ...NEW_SESSION, answerStatuses: {}, failedCounts: {}, shownAt: {} });
     this.nextQuestion();
   }
 }

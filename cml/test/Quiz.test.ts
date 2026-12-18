@@ -51,3 +51,39 @@ describe("Quiz", () => {
     expect(right).toBeDefined();
   });
 });
+
+describe("QuizService sessions", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  /** The rendered quiz's service, caught as it picks its first question. */
+  async function quizService(): Promise<QuizService> {
+    let service: QuizService | undefined;
+    const pick = QuizService.prototype.nextQuestion;
+    const next = spyOn(QuizService.prototype, "nextQuestion").mockImplementation(function (this: QuizService) {
+      service = this;
+      pick.call(this);
+    });
+    await render(components, { questions });
+    next.mockRestore();
+    if (!service) throw new Error("no quiz service rendered");
+    return service;
+  }
+
+  test("clearing the filters starts a new session and keeps the answers", async () => {
+    const service = await quizService();
+    service.selectAnswer("b");
+    service.clearFilters();
+    expect(service).toMatchObject({ questionNumber: 1, attemptsCount: 0, selectedAnswerId: null, quizDone: false });
+    expect(Object.values(service.answerStatuses)).toEqual(["fail"]);
+  });
+
+  test("a restart starts a new session and forgets the answers", async () => {
+    const service = await quizService();
+    service.selectAnswer("b");
+    service.restartQuiz();
+    expect(service).toMatchObject({ questionNumber: 1, attemptsCount: 0, selectedAnswerId: null, quizDone: false });
+    expect(service.answerStatuses).toEqual({});
+    expect(service.failedCounts).toEqual({});
+  });
+});
