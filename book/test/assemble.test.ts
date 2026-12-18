@@ -25,6 +25,13 @@ afterAll(() => fs.rmSync(src, { recursive: true, force: true }));
 describe("collectDocuments", () => {
   const documents = collectDocuments({ docs });
 
+  test("prefers the frontmatter title to the first heading", () => {
+    const own = path.join(src, "own");
+    fs.mkdirSync(own);
+    fs.writeFileSync(path.join(own, "page.md"), "---\ntitle: Front\n---\n# Heading\n");
+    expect(collectDocuments({ docs: own })[0]?.title).toBe("Front");
+  });
+
   test("lists the root index, then each folder led by its index, then the other root files", () => {
     expect(documents.map(({ path: docPath }) => docPath)).toEqual([
       "index.md",

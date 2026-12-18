@@ -20,7 +20,7 @@ export function collectDocuments(site: Pick<Site, "docs">): Document[] {
       throw new Error(`${docPath}: ${errorMessage(error)}`, { cause: error });
     }
     const body = setextToAtx(split.body);
-    const title = documentTitle(docPath, frontmatterTitle(split.frontmatter), body);
+    const title = frontmatterTitle(split.frontmatter) ?? topHeading(body) ?? titleFromName(docPath);
     return { path: docPath, title, body: ensureTitleHeading(title, body) };
   });
 }
@@ -29,7 +29,7 @@ const TITLE_RE = /^title:[ \t]*(.+?)[ \t]*$/m;
 
 /**
  * The `title:` of a frontmatter block, unquoted. Tolerant: no block, or a block with no
- * title, gives null and leaves the caller to find one — see documentTitle.
+ * title, gives null and leaves the caller to find one: the first level-1 heading, else the file name.
  */
 function frontmatterTitle(frontmatter: string | null): string | null {
   const title = TITLE_RE.exec(frontmatter ?? "");
@@ -53,11 +53,6 @@ function titleFromName(docPath: string): string {
       .filter(Boolean)
       .join(" ") || stem;
   return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-/** The frontmatter title, else the first level-1 heading, else one made from the file name. */
-function documentTitle(docPath: string, title: string | null, body: string): string {
-  return title ?? topHeading(body) ?? titleFromName(docPath);
 }
 
 /**
