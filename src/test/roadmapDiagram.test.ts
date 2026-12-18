@@ -20,6 +20,15 @@ const [panel] = roadmapDiagram(TREE);
 const tagged = (tag: string) => (panel.nodes ?? []).filter((n: XmlNode) => n.tag === tag);
 
 describe("roadmapDiagram", () => {
+  test("a folder sits below the docs above it on its own side", () => {
+    const docs = (dir: string, count: number) => Array.from({ length: count }, (_, i) => doc(`${dir}/${i}.md`));
+    const folder = (id: string, nodes: TreeNode[]): TreeNode => ({ id, name: id, type: "dir", path: id, nodes });
+    const [tall] = roadmapDiagram([folder("a", docs("a", 5)), folder("b", docs("b", 1)), folder("c", docs("c", 1))]);
+    const top = (key: string) => Number(tall.nodes?.find((n) => n.attrs?.key === key)?.attrs?.ly);
+    // A's five docs reach three rows down; B, on the other side, is one row down, so C waits for A's docs.
+    expect(top("c") - top("a")).toBe(3 * 88);
+  });
+
   test("compiles one panel under the Roadmap suffix, its edges falling back to SVG.Edge", () => {
     expect(panel.tag).toBe("SVG.Panel.Roadmap");
     // Spine A → B, and one link per doc: A → 1 → 2 → 3, B → 1.

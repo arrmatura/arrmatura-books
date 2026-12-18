@@ -86,6 +86,7 @@ export function roadmapDiagram(tree: TreeNode[] | null, read: Record<string, boo
       const rowspan = (docs.length + 1) / 2;
       elements.push(element("Group", { key: `${key}#docs`, col, row, colspan: wide ? 2 : 1, rowspan }));
       panelHues.push(hue);
+      free[side] = row + rowspan;
     }
     let last = key;
     docs.forEach((doc, i) => {
@@ -98,7 +99,6 @@ export function roadmapDiagram(tree: TreeNode[] | null, read: Record<string, boo
       last = docKey;
     });
     next = row + 1;
-    if (docs.length) free[side] = row + (docs.length + 1) / 2;
     previous = key;
   }
   if (!elements.length) return [];
