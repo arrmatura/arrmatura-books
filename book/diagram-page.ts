@@ -8,21 +8,10 @@
  * when the source has problems, else `data-size`, the figure's size in CSS pixels.
  */
 
-import { components, layoutDiagram } from "arrmatura-markdown";
+import { compileDiagram, components } from "arrmatura-markdown";
 import { launchWebApp } from "arrmatura-web/core";
-import { xmlParse } from "ultimus";
-import { errorMessage } from "./errorMessage";
 
 const root = document.documentElement;
-
-/** The problems SvgDiagramService would list under the drawing: the book prints none of them. */
-function problems(source: string): string {
-  try {
-    return layoutDiagram(xmlParse(source)).errors.join("\n");
-  } catch (error) {
-    return `The diagram does not parse: ${errorMessage(error)}`;
-  }
-}
 
 /** The figure's size once the platform has painted it, which happens on an animation frame. */
 function reportSize(): void {
@@ -36,7 +25,8 @@ function reportSize(): void {
 }
 
 const { diagram = "" } = JSON.parse(document.getElementById("R")?.textContent ?? "{}");
-const error = problems(diagram);
+// The problems SvgDiagramService would list under the drawing: the book prints none of them.
+const error = compileDiagram(diagram).errors.join("\n");
 if (error) {
   root.dataset.error = encodeURIComponent(error);
 } else {
