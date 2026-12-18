@@ -13,8 +13,8 @@
 // A `*DEF*:` paragraph defines each term it calls in bold code too (see `calledEntries`).
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { fencedLines } from "../book/fencedLines";
-import type { Glossary } from "../src/types";
+import { fencedLines } from "#book/fencedLines.ts";
+import type { Glossary } from "#src/types.ts";
 import { aliases } from "./impl/aliases";
 import { parse } from "./impl/parse";
 import { splitLines } from "./utils/splitLines";

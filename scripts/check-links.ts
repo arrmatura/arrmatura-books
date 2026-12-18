@@ -9,7 +9,7 @@
 
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
-import { slugify } from "../book/slugify";
+import { slugify } from "#book/slugify.ts";
 import { proseLines } from "./impl/proseLines";
 
 const LINK_RE = /(?<bang>!?)\[(?<text>[^[\]]*)\]\((?<target>[^()]*)\)/g;

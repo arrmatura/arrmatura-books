@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { WebClientService } from "arrmatura-web/core";
-import { BookIndexTreeService } from "../../src/BookIndexTreeService";
-import { isDocHref } from "../../src/isDocHref";
+import { BookIndexTreeService } from "#src/BookIndexTreeService.ts";
+import { isDocHref } from "#src/isDocHref.ts";
 import { atomicCml, cmlOf, render, settle } from "./render";
 
 /** The open and focused document the roadmap reads as `@docs`. */

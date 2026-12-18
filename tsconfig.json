@@ -17,6 +17,7 @@
     "allowSyntheticDefaultImports": true,
     "customConditions": ["react-native"],
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "types": ["bun"]
   },

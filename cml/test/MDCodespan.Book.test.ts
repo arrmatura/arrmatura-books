@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { glossaryDefinition } from "../../src/glossaryDefinition";
-import type { Glossary } from "../../src/types";
+import { glossaryDefinition } from "#src/glossaryDefinition.ts";
+import type { Glossary } from "#src/types.ts";
 import { atomicCml, cmlOf, render, settle } from "./render";
 
 const glossary: Glossary = { Set: { labels: ["Sets"], definition: "a collection" } };

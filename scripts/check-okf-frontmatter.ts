@@ -5,9 +5,9 @@
 //   find docs -name '*.md' | sort | xargs arrmatura-books check-okf-frontmatter
 
 import { readFileSync } from "node:fs";
-import { errorMessage } from "../book/errorMessage";
-import { fencedLines } from "../book/fencedLines";
-import { splitFrontmatter } from "../book/splitFrontmatter";
+import { errorMessage } from "#book/errorMessage.ts";
+import { fencedLines } from "#book/fencedLines.ts";
+import { splitFrontmatter } from "#book/splitFrontmatter.ts";
 import { parseFields } from "./impl/parseFields";
 import { splitLines } from "./utils/splitLines";
 

@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Glossary } from "../../src/types";
+import type { Glossary } from "#src/types.ts";
 
 const SCRIPT = join(import.meta.dir, "../build-glossary.ts");
 const root = mkdtempSync(join(tmpdir(), "build-glossary-"));

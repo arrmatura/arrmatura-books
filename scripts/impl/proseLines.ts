@@ -1,4 +1,4 @@
-import { fencedLines } from "../../book/fencedLines";
+import { fencedLines } from "#book/fencedLines.ts";
 import { splitLines } from "../utils/splitLines";
 
 /** Every line outside a fenced code block (see `fencedLines`), with its 1-based number. */

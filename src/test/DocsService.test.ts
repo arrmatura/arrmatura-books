@@ -1,5 +1,5 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import { render, settle } from "../../cml/test/render";
+import { render, settle } from "#cml/test/render.ts";
 import { DocsService } from "../DocsService";
 
 const App = `<Component id="App">

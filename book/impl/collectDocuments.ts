@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { ORDER_PREFIX_RE } from "../../src/consts";
+import { ORDER_PREFIX_RE } from "#src/consts.ts";
 import { LEFT_OUT_NAME_RE, NOT_CONTENT } from "../consts";
 import type { Site } from "../context";
 import { errorMessage } from "../errorMessage";

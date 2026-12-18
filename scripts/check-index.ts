@@ -16,8 +16,8 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { errorMessage } from "../book/errorMessage";
-import { splitFrontmatter } from "../book/splitFrontmatter";
+import { errorMessage } from "#book/errorMessage.ts";
+import { splitFrontmatter } from "#book/splitFrontmatter.ts";
 import { parseFields } from "./impl/parseFields";
 import { proseLines } from "./impl/proseLines";
 

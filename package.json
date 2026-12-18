@@ -5,6 +5,9 @@
   "author": "arrmatura",
   "license": "MIT",
   "type": "module",
+  "imports": {
+    "#*": "./*"
+  },
   "exports": {
     ".": {
       "types": "./index.ts",
@@ -31,7 +34,8 @@
     "build:codegen": "arrmatura-support index-modules",
     "check:deps": "arrmatura-support check-deps",
     "check:folders": "arrmatura-support check-folder-structure",
-    "gates": "npx --yes npm-run-all --parallel check:deps check:folders typecheck lint test",
+    "check:imports": "arrmatura-support check-imports",
+    "gates": "npx --yes npm-run-all --parallel check:deps check:folders check:imports typecheck lint test",
     "lint": "biome check .",
     "test": "bun test",
     "typecheck": "tsc",

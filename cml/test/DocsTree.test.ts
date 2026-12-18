@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { WebClientService } from "arrmatura-web/core";
-import { BookIndexTreeService } from "../../src/BookIndexTreeService";
+import { BookIndexTreeService } from "#src/BookIndexTreeService.ts";
 import { atomicCml, cmlOf, render, settle } from "./render";
 
 /** The open document `DocsTree` reads as `@docs.doc`. */

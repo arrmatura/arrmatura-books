@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
-import { QuizService } from "../../src/QuizService";
+import { QuizService } from "#src/QuizService.ts";
 import { atomicCml, cmlOf, render, settle } from "./render";
 
 const answers = [
