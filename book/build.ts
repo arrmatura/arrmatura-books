@@ -130,14 +130,10 @@ async function buildSite(site: Site, options: Options, content: ContentModel): P
   const cover = await buildCover(site);
 
   const both = !(options.epub || options.pdf);
-  if (options.epub || both) {
-    const out = path.join(site.build, `${site.name}.epub`);
-    render(site, source, "epub", out, cover, content.pandocArgs("epub"));
-    console.log(`wrote ${out}`);
-  }
-  if (options.pdf || both) {
-    const out = path.join(site.build, `${site.name}.pdf`);
-    render(site, source, "pdf", out, cover, content.pandocArgs("pdf"));
+  for (const target of ["epub", "pdf"] as const) {
+    if (!options[target] && !both) continue;
+    const out = path.join(site.build, `${site.name}.${target}`);
+    render(site, source, target, out, cover, content.pandocArgs(target));
     console.log(`wrote ${out}`);
   }
 }
