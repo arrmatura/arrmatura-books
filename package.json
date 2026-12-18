@@ -12,7 +12,10 @@
     ".": {
       "types": "./index.ts",
       "import": "./index.ts"
-    }
+    },
+    "./book": "./book/index.ts",
+    "./src": "./src/index.ts",
+    "./src/DocsService": "./src/DocsService.ts"
   },
   "bin": {
     "arrmatura-books": "bin/index.ts"

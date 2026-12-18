@@ -58,7 +58,7 @@ The defaults read a plain docs tree. A repo whose pages need more (app links, ap
 | `assemble(documents, site)` | turning them into one markdown document |
 | `pandocArgs(target)` | nothing: extra arguments after the kit's for `"epub"` or `"pdf"`. A repeated flag (`--toc-depth`, `--split-level`) wins; a `-V header-includes=` adds to the kit's preamble, so a `\definecolor` there overrides the kit's colour |
 
-The module imports the kit's helpers from `book/index.ts` by relative path, `../../../libs/arrmatura-books/book`, so it shares their module instances. taalmoed's is the worked example.
+The module imports the kit's helpers by name, `arrmatura-books/book` (the package's `./book` export): the `node_modules` link resolves to the same `book/index.ts`, so it shares their module instances. taalmoed's is the worked example.
 
 ## What it does that pandoc cannot
 
