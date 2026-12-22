@@ -42,7 +42,7 @@ All paths are relative to the content repo root.
 | `impl/` | one function per file, used only by the book: `assemble` (links, anchors), `collectDocuments` (titles, reading order), `resolveDiagrams` (```` ```svg ```` extraction, the diagram pages, their Chrome runs), `buildCover` and `coverSvg` (the cover and its cache), `screenshot` and `chromeArgs` (headless Chrome), `rasterHash`, `wrap`, `namesMissingFont` |
 | `diagram-page.ts` | browser entry, bundled per run: draws one diagram with the markdown kit |
 | `table-widths.lua`, `table-rules.lua`, `code-breaks.lua`, `epub.css` | pandoc filters and the EPUB stylesheet |
-| `aton.xml`, `highlight.theme` | the Aton syntax for pandoc's highlighter, and the code colours |
+| `eton.xml`, `highlight.theme` | the Eton syntax for pandoc's highlighter, and the code colours |
 
 `resolveSite()` (in `build.ts`) checks the inputs and returns a `Site` object that carries `name`, `src`
 (the repo root), `docs`, `build` and `coverPhoto`, all absolute, and the pandoc `metadata`
@@ -192,7 +192,7 @@ a lower- and an upper-case letter, and leaves code under 12 characters alone. `s
 which breaks between any two characters, cannot be used: it fails on the `\^{}` pandoc
 writes for a caret.
 
-Code blocks take their colours from `highlight.theme`: pandoc's `pygments` with five token styles changed for ```` ```aton ```` fences, which `aton.xml` defines for pandoc. A `"Name"` head is red and bold, the marks `:=`, `::`, `->` purple and bold, brackets amber, other symbols magenta, a `//` comment grey italic: the site's colours (arrmatura-markdown's `highlight`) set for paper.
+Code blocks take their colours from `highlight.theme`: pandoc's `pygments` with five token styles changed for ```` ```eton ```` fences, which `eton.xml` defines for pandoc. A `"Name"` head is red and bold, the marks `:=`, `::`, `->` purple and bold, brackets amber, other symbols magenta, a `//` comment grey italic: the site's colours (arrmatura-markdown's `highlight`) set for paper.
 
 The PDF sets `Times New Roman` with `Menlo` for code, the fonts verified to cover the
 box-drawing characters diagrams use. If xelatex reports either missing, the PDF is built

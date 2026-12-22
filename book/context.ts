@@ -30,8 +30,8 @@ export const CODE_BREAKS = path.join(BOOK_DIR, "code-breaks.lua");
 
 export const EPUB_CSS = path.join(BOOK_DIR, "epub.css");
 
-// The Aton notation for pandoc's highlighter, and the code colours: pygments with the site's Aton colours.
-export const ATON_SYNTAX = path.join(BOOK_DIR, "aton.xml");
+// The Eton notation for pandoc's highlighter, and the code colours: pygments with the site's Eton colours.
+export const ETON_SYNTAX = path.join(BOOK_DIR, "eton.xml");
 
 export const HIGHLIGHT_THEME = path.join(BOOK_DIR, "highlight.theme");
 

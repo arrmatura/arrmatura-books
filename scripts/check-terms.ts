@@ -9,7 +9,7 @@
 // `called **`Predicate`**`), or by the bold lead of a table row or a list item (`| **Root** |`,
 // `- **Name** — gloss`). Its other forms count too: the other number (`Points`, `Axis` for `Axes`,
 // `Leaves` for `Leaf`) and, for a name of several words, the one word a formula writes
-// (`PartialOrder` for `Partial order`). On its own page, a parameter of a formula in an ```aton fence
+// (`PartialOrder` for `Partial order`). On its own page, a parameter of a formula in an ```eton fence
 // (`Hover` in `⊆ <Hover> { … }`) counts as defined.
 //
 // A reference is a code span in prose, outside fences, that reads as a name:
@@ -49,9 +49,9 @@ function formsOf(name: string): string[] {
   return [...aliases(name), ...irregular, ...joined];
 }
 
-/** The parameters the ```aton fences of `text` name: `Hover` in `⊆ <Hover> { … }`. */
+/** The parameters the ```eton fences of `text` name: `Hover` in `⊆ <Hover> { … }`. */
 const parametersIn = (text: string): string[] =>
-  [...text.matchAll(/^```aton\n([\s\S]*?)^```/gm)].flatMap(([, code]) =>
+  [...text.matchAll(/^```eton\n([\s\S]*?)^```/gm)].flatMap(([, code]) =>
     [...code.matchAll(/<([^<>]+)>/g)].flatMap((m) => m[1].split(",").map((part) => part.trim()))
   );
 

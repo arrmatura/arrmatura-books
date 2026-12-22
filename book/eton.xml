@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE language>
 <!--
-  The Aton notation (almaat's 01-aton/000-notation.md) for pandoc's highlighter, in the colours of the site's
-  ```aton fences (arrmatura-markdown's highlight): a "Name" head, the marks := :: ->, brackets, other symbols,
+  The Eton notation (almaat's 01-eton/000-notation.md) for pandoc's highlighter, in the colours of the site's
+  ```eton fences (arrmatura-markdown's highlight): a "Name" head, the marks := :: ->, brackets, other symbols,
   and a // comment.
 -->
-<language name="Aton" section="Scientific" version="1" kateversion="5.0" extensions="*.aton" license="MIT">
+<language name="Eton" section="Scientific" version="1" kateversion="5.0" extensions="*.eton" license="MIT">
   <highlighting>
     <contexts>
       <context name="Formula" attribute="Normal" lineEndContext="#stay">

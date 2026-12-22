@@ -44,7 +44,7 @@ describe("build-glossary", () => {
     const text = [
       "*DEF*: a `Spond` reached in steps *called* **`constructive`**, *otherwise* **`divergent`**.\n",
       "*DEF*: a [`Spond`](b.md) of a `Set` *called* **`Element`** *(Druska)*.\n",
-      "*DEF*: an `Aton` *holds* at `x`.\n",
+      "*DEF*: an `Eton` *holds* at `x`.\n",
       "```\n*DEF*: *called* **`Fenced`**\n```\n",
       "Two `Elements`.\n",
     ].join("\n");
