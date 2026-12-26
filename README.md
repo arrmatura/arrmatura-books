@@ -32,7 +32,7 @@ Every key but `components` becomes a resource, `R.<key>`; `components` adds the 
 page that sets `window.autoLoad = true` before the module loads is launched with no options.
 
 The page brings its own Tailwind + DaisyUI stylesheet and points `@source` at the kit's templates,
-here from a content repo in `~/Projects/books/<name>`:
+here from a content repo in `../../books/<name>`:
 
 ```css
 @source "../../libs/arrmatura-books/cml/**/*.xml";
