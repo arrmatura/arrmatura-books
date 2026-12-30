@@ -11,6 +11,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { slugify } from "#book/slugify.ts";
 import { proseLines } from "./impl/proseLines";
+import { reportErrors } from "./impl/reportErrors";
 
 const LINK_RE = /(?<bang>!?)\[(?<text>[^[\]]*)\]\((?<target>[^()]*)\)/g;
 const EXTERNAL_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
@@ -89,13 +90,8 @@ function checkFile(path: string): string[] {
 
 function main(paths: string[]): number {
   const errors = paths.flatMap(checkFile);
-  if (!errors.length) return 0;
-
-  console.log("Link check failed:\n");
-  for (const error of errors) console.log(`  - ${error}`);
   const files = new Set(errors.map((error) => error.split(":", 1)[0])).size;
-  console.log(`\n${errors.length} issue(s) in ${files} of ${paths.length} file(s) checked.`);
-  return 1;
+  return reportErrors("Link check failed", errors, `${files} of ${paths.length} file(s) checked.`);
 }
 
 process.exit(main(process.argv.slice(2)));

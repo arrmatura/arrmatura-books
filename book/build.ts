@@ -21,6 +21,7 @@ import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { errorMessageOf } from "ultimus";
 import { PANDOC_READER } from "./consts";
 import {
   BUILD,
@@ -38,7 +39,6 @@ import {
   TABLE_WIDTHS,
 } from "./context";
 import { duplicateAnchors } from "./duplicateAnchors";
-import { errorMessage } from "./errorMessage";
 import { assemble } from "./impl/assemble";
 import { buildCover } from "./impl/buildCover";
 import { collectDocuments } from "./impl/collectDocuments";
@@ -153,7 +153,7 @@ async function main(argv: string[] = process.argv.slice(2)): Promise<number> {
     await buildSite(resolveSite(), options, await loadContentModel());
     return 0;
   } catch (error) {
-    console.error(`  error: ${errorMessage(error)}`);
+    console.error(`  error: ${errorMessageOf(error)}`);
     return 1;
   }
 }

@@ -38,7 +38,7 @@ All paths are relative to the content repo root.
 | `context.ts` | `ROOT`, `BUILD`, `DIAGRAMS`, `SITE_CSS`, the `Site` type, the paths of the kit's own files |
 | `index.ts` | the kit's helpers for a content repo's `book/content.ts`: the markdown transforms, `outsideFences`, `slugify`, `relativePosix`, `topHeading`, `duplicateAnchors`, the `Site` and `Document` types |
 | `addHeadingIds.ts`, `closeVoidTags.ts`, `normalizeThematicBreaks.ts`, `scopeFootnotes.ts`, `setextToAtx.ts`, `shiftHeadings.ts`, `startOnANewPage.ts`, `topHeading.ts`, `duplicateAnchors.ts`, `outsideFences.ts` | line transforms that skip fenced code, one function per file |
-| `fencedLines.ts`, `slugify.ts`, `splitFrontmatter.ts`, `errorMessage.ts` | what the book and the `scripts/` checks share, so they read markdown alike: CommonMark fences, GitHub's anchors, frontmatter, error text |
+| `fencedLines.ts`, `slugify.ts`, `splitFrontmatter.ts` | what the book and the `scripts/` checks share, so they read markdown alike: CommonMark fences, GitHub's anchors, frontmatter |
 | `impl/` | one function per file, used only by the book: `assemble` (links, anchors), `collectDocuments` (titles, reading order), `resolveDiagrams` (```` ```svg ```` extraction, the diagram pages, their Chrome runs), `buildCover` and `coverSvg` (the cover and its cache), `screenshot` and `chromeArgs` (headless Chrome), `rasterHash`, `wrap`, `namesMissingFont` |
 | `diagram-page.ts` | browser entry, bundled per run: draws one diagram with the markdown kit |
 | `table-widths.lua`, `table-rules.lua`, `code-breaks.lua`, `epub.css` | pandoc filters and the EPUB stylesheet |

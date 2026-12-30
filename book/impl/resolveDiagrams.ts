@@ -15,9 +15,9 @@ import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import { getEsbuildOptions } from "arrmatura-web/getEsbuildOptions";
 import * as esbuild from "esbuild";
+import { errorMessageOf } from "ultimus";
 import { CHROME, RASTER_TIMEOUT_MS } from "../consts";
 import { DIAGRAM_PAGE, DIAGRAMS, ROOT, SITE_CSS } from "../context";
-import { errorMessage } from "../errorMessage";
 import { relativePosix } from "../relativePosix";
 import { chromeArgs } from "./chromeArgs";
 import { rasterHash } from "./rasterHash";
@@ -142,7 +142,7 @@ async function bundleDiagramPage(outdir: string): Promise<string | null> {
     return path.join(outdir, "page.js");
   } catch (error) {
     console.error(
-      `  warning: the diagram page did not bundle, so diagrams stay as code blocks\n${errorMessage(error)}`
+      `  warning: the diagram page did not bundle, so diagrams stay as code blocks\n${errorMessageOf(error)}`
     );
     return null;
   }

@@ -1,9 +1,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { capitalize, errorMessageOf } from "ultimus";
 import { ORDER_PREFIX_RE } from "#src/consts.ts";
 import { LEFT_OUT_NAME_RE, NOT_CONTENT } from "../consts";
 import type { Site } from "../context";
-import { errorMessage } from "../errorMessage";
 import { setextToAtx } from "../setextToAtx";
 import { splitFrontmatter } from "../splitFrontmatter";
 import { topHeading } from "../topHeading";
@@ -17,7 +17,7 @@ export function collectDocuments(site: Pick<Site, "docs">): Document[] {
     try {
       split = splitFrontmatter(fs.readFileSync(path.join(site.docs, docPath), "utf8"));
     } catch (error) {
-      throw new Error(`${docPath}: ${errorMessage(error)}`, { cause: error });
+      throw new Error(`${docPath}: ${errorMessageOf(error)}`, { cause: error });
     }
     const body = setextToAtx(split.body);
     const title = frontmatterTitle(split.frontmatter) ?? topHeading(body) ?? titleFromName(docPath);
@@ -52,7 +52,7 @@ function titleFromName(docPath: string): string {
       .split(/[-_\s]+/)
       .filter(Boolean)
       .join(" ") || stem;
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return capitalize(words);
 }
 
 /**

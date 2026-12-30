@@ -22,14 +22,14 @@
 // human judgement and are deliberately not checked here.
 
 import { readFileSync } from "node:fs";
+import { strEscapeRegExp } from "ultimus";
 import { aliases } from "./impl/aliases";
 import { parse } from "./impl/parse";
+import { reportErrors } from "./impl/reportErrors";
 
 /** Drops the inline markup that is not prose. */
 const stripMarkup = (definition: string) =>
   definition.trim().replaceAll("<br>", " ").replaceAll("<br/>", " ").replace(/[*`_]/g, "").trim();
-
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Each distinct reference cycle as a list of terms, its first term repeated at the end. */
 function findCycles(graph: Map<string, Set<string>>): string[][] {
@@ -90,7 +90,7 @@ function checkFile(path: string): { errors: string[]; notes: string[] } {
 
     const targets = new Set<string>();
     for (const [form, canonical] of lookup) {
-      if (!new RegExp(`(?<![\\p{L}\\p{N}_-])${escapeRegExp(form)}(?![\\p{L}\\p{N}_-])`, "u").test(prose)) continue;
+      if (!new RegExp(`(?<![\\p{L}\\p{N}_-])${strEscapeRegExp(form)}(?![\\p{L}\\p{N}_-])`, "u").test(prose)) continue;
       if (canonical === term) errors.push(`${path}:${line}: definition of '${term}' restates the term`);
       else targets.add(canonical);
     }
@@ -123,12 +123,11 @@ function main(paths: string[]): number {
     console.log();
   }
 
-  if (!errors.length) return 0;
-
-  console.log("Glossary check failed:\n");
-  for (const error of errors) console.log(`  - ${error}`);
-  console.log(`\n${errors.length} issue(s) in ${paths.length} file(s). See CLAUDE.md ('Glossary conventions').`);
-  return 1;
+  return reportErrors(
+    "Glossary check failed",
+    errors,
+    `${paths.length} file(s). See CLAUDE.md ('Glossary conventions').`
+  );
 }
 
 if (import.meta.main) process.exit(main(process.argv.slice(2)));

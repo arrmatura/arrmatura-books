@@ -16,10 +16,11 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { errorMessage } from "#book/errorMessage.ts";
+import { errorMessageOf } from "ultimus";
 import { splitFrontmatter } from "#book/splitFrontmatter.ts";
 import { parseFields } from "./impl/parseFields";
 import { proseLines } from "./impl/proseLines";
+import { reportErrors } from "./impl/reportErrors";
 
 const INDEX_NAME = "index.md";
 const PAGE_LINK_RE = /\[[^[\]]*\]\((?<target>[^()\s#]+\.md)(?:#[^()\s]*)?\)/g;
@@ -86,7 +87,7 @@ function checkIndex(index: string, pages: string[]): string[] {
       if (existsSync(page)) errors.push(...entryErrors(`${index}:${lineno}`, entry, page));
     }
   } catch (error) {
-    return [`${index}: ${errorMessage(error)}`];
+    return [`${index}: ${errorMessageOf(error)}`];
   }
 
   const own = pages.filter((page) => page.startsWith(dir + sep) && !isLeftOut(page, dir));
@@ -98,13 +99,8 @@ function main(paths: string[]): number {
   const indexes = paths.filter((path) => basename(path) === INDEX_NAME);
   const pages = paths.filter((path) => basename(path) !== INDEX_NAME).map((path) => resolve(path));
   const errors = indexes.flatMap((index) => checkIndex(index, pages));
-  if (!errors.length) return 0;
-
-  console.log("Index check failed:\n");
-  for (const error of errors) console.log(`  - ${error}`);
   const files = new Set(errors.map((error) => error.split(":", 1)[0])).size;
-  console.log(`\n${errors.length} issue(s) in ${files} of ${indexes.length} index file(s) checked.`);
-  return 1;
+  return reportErrors("Index check failed", errors, `${files} of ${indexes.length} index file(s) checked.`);
 }
 
 process.exit(main(process.argv.slice(2)));

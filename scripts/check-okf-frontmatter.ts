@@ -5,10 +5,11 @@
 //   find docs -name '*.md' | sort | xargs arrmatura-books check-okf-frontmatter
 
 import { readFileSync } from "node:fs";
-import { errorMessage } from "#book/errorMessage.ts";
+import { errorMessageOf } from "ultimus";
 import { fencedLines } from "#book/fencedLines.ts";
 import { splitFrontmatter } from "#book/splitFrontmatter.ts";
 import { parseFields } from "./impl/parseFields";
+import { reportErrors } from "./impl/reportErrors";
 import { splitLines } from "./utils/splitLines";
 
 const REQUIRED_FIELDS = ["type", "title", "description", "tags"];
@@ -28,7 +29,7 @@ function checkFile(path: string): string[] {
   try {
     split = splitFrontmatter(readFileSync(path, "utf8"));
   } catch (error) {
-    return [`${path}: ${errorMessage(error)}`];
+    return [`${path}: ${errorMessageOf(error)}`];
   }
   const { frontmatter, body } = split;
   if (frontmatter === null) return [`${path}: missing OKF frontmatter block (must start with '---' ... '---')`];
@@ -80,12 +81,11 @@ function checkFile(path: string): string[] {
 
 function main(paths: string[]): number {
   const errors = paths.flatMap(checkFile);
-  if (!errors.length) return 0;
-
-  console.log("OKF frontmatter check failed:\n");
-  for (const error of errors) console.log(`  - ${error}`);
-  console.log(`\n${errors.length} issue(s) in ${paths.length} file(s). See CLAUDE.md for the OKF convention.`);
-  return 1;
+  return reportErrors(
+    "OKF frontmatter check failed",
+    errors,
+    `${paths.length} file(s). See CLAUDE.md for the OKF convention.`
+  );
 }
 
 process.exit(main(process.argv.slice(2)));
