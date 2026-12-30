@@ -1,3 +1,4 @@
+import { COVER_HEIGHT, COVER_WIDTH } from "../consts";
 import { COVER_COLORS, type CoverColors } from "../context";
 import { wrap } from "./wrap";
 
@@ -52,14 +53,8 @@ export function coverSvg(
   return `${markup.join("\n")}\n`;
 }
 
-// A4 proportions in CSS pixels, doubled to 1240x1754 by RASTER_SCALE, which is 150dpi
-// on A4. Not larger: the cover image is 1240px wide, exactly this width, and a wider
-// cover would only upscale it. It sits flush with the bottom edge at its own aspect ratio, and
-// the top of it fades into the page over COVER_FADE of its height.
-const COVER_WIDTH = 620;
-
-const COVER_HEIGHT = 877;
-
+// The photograph sits flush with the bottom edge at its own aspect ratio, and the top of it
+// fades into the page over COVER_FADE of its height.
 const COVER_FADE = 0.45;
 
 const COVER_MARGIN = 70;

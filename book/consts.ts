@@ -33,3 +33,10 @@ export const RASTER_TIMEOUT_MS = 60_000;
 export const PANDOC_READER = "markdown-yaml_metadata_block";
 
 export const HEADING_RE = /^(#{1,6})(\s+\S.*)$/;
+
+/**
+ * The cover's size: A4 proportions in CSS pixels, doubled to 1240x1754 by RASTER_SCALE, which is 150dpi on A4.
+ * Not larger: the cover image is 1240px wide, exactly this width, and a wider cover would only upscale it.
+ */
+export const COVER_WIDTH = 620;
+export const COVER_HEIGHT = 877;
