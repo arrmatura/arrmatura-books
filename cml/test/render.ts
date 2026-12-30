@@ -20,8 +20,16 @@ export async function render(components: unknown[], resources: Record<string, un
   await settle();
 }
 
-/** Waits for the frames and timers a render or a click schedules. */
-export const settle = () => new Promise((resolve) => setTimeout(resolve, 80));
+/** Frames `settle` waits for: more than any chain of steps a render or a click starts. */
+const SETTLE_FRAMES = 5;
+
+/**
+ * Waits for the frames and timers a render or a click schedules. It counts frames, not milliseconds: on a busy
+ * machine one slow frame outlasts a fixed delay, which then ends before the timers that frame queued.
+ */
+export const settle = async () => {
+  for (let frame = 0; frame < SETTLE_FRAMES; frame++) await new Promise(requestAnimationFrame);
+};
 
 const ATOMIC_DIR = join(import.meta.dir, "../../node_modules/arrmatura-web/modules/atomic/cml");
 

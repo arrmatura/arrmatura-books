@@ -36,10 +36,10 @@
     "build:ts": "arrmatura-web build",
     "build:codegen": "arrmatura-support index-modules",
     "check:shared": "arrmatura-support check",
-    "gates": "npx --yes npm-run-all --parallel check:shared typecheck lint test",
+    "check:tsc": "tsc",
+    "gates": "npx --yes npm-run-all --parallel check:* lint test",
     "lint": "biome check .",
     "test": "bun test",
-    "typecheck": "tsc",
     "release": "arrmatura-support release"
   },
   "devDependencies": {

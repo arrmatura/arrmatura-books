@@ -94,5 +94,5 @@ which `launchBook` registers.
 npm run build:codegen  # registry.ts — generated, never hand-edited
 npm run build          # the bundle in dist/, as the package `esbuild` config names it
 npm run test           # bun test: <dir>/test/<Name>.test.ts beside the code; templates render in happy-dom (test-setup.ts)
-npm run gates          # typecheck + lint + test
+npm run gates          # check:* + lint + test
 ```
