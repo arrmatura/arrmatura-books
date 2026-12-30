@@ -3,17 +3,5 @@
   "extends": ["arrmatura-support/configs/biome.base.json"],
   "files": {
     "includes": ["**", "!**/*.md", "!dist", "!node_modules", "!.claude"]
-  },
-  "overrides": [
-    {
-      "includes": ["registry.ts"],
-      "assist": {
-        "actions": {
-          "source": {
-            "organizeImports": "off"
-          }
-        }
-      }
-    }
-  ]
+  }
 }
