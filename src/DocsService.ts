@@ -1,6 +1,5 @@
-import { markdownToNodes, parseFrontmatter } from "arrmatura-markdown";
+import { markdownToDocument } from "arrmatura-markdown";
 import { WebClientService } from "arrmatura-web/core";
-import type { XmlNode } from "ultimus";
 import { cached } from "./impl/cached";
 import { docOutline, type OutlineItem } from "./impl/docOutline";
 
@@ -86,15 +85,8 @@ export class DocsService extends WebClientService {
       return;
     }
     try {
-      const { attrs, body } = parseFrontmatter(text);
-      const mdKey = this.doc;
-      const document: XmlNode = {
-        tag: this.prefix ? `MDDocument.${this.prefix}` : "MDDocument",
-        id: mdKey,
-        attrs: attrs as XmlNode["attrs"],
-        nodes: markdownToNodes(body, this.prefix || "MD", mdKey),
-      };
-      this.up({ mdKey, attrs, nodes: [document], outline: docOutline(document.nodes) });
+      const { mdKey, attrs, nodes } = markdownToDocument(text, { prefix: this.prefix, key: this.doc });
+      this.up({ mdKey, attrs, nodes, outline: docOutline(nodes[0]?.nodes) });
     } catch (err) {
       this.logError(err);
       this.up({ error: String(err), nodes: null });

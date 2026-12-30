@@ -1,3 +1,4 @@
+import { unescapeText } from "arrmatura-markdown";
 import type { XmlNode } from "ultimus";
 
 /** One H2 or H3 section of a document: an entry of its outline. */
@@ -14,15 +15,12 @@ export type OutlineItem = {
 const isSection = (node: XmlNode) => node.tag?.startsWith("MDSection") ?? false;
 const isTitle = (node: XmlNode) => node.attrs?.Slot === "title";
 
-// Markdown text reaches the nodes wrapped as a CML constant, `'…'`, by `escapeText`.
-const unquote = (text: unknown) => String(text ?? "").replace(/^'([\s\S]*)'$/, "$1");
-
 const textOf = (node: XmlNode): string =>
-  unquote(node.text ?? node.attrs?.text) + (node.nodes ?? []).map(textOf).join("");
+  unescapeText(node.text ?? node.attrs?.text) + (node.nodes ?? []).map(textOf).join("");
 
 const item = (section: XmlNode, extra: Partial<OutlineItem> = {}): OutlineItem => {
   const title = section.nodes?.find(isTitle);
-  return { id: String(section.attrs?.key), title: title ? textOf(title).trim() : "", ...extra };
+  return { id: unescapeText(section.attrs?.key), title: title ? textOf(title).trim() : "", ...extra };
 };
 
 /**
@@ -34,7 +32,7 @@ export const docOutline = (nodes: XmlNode[] = []): OutlineItem[] =>
     const level = Number(section.attrs?.level);
     if (level === 1) return docOutline(section.nodes);
     if (level !== 2) return [];
-    const key = String(section.attrs?.key);
+    const key = unescapeText(section.attrs?.key);
     const children = (section.nodes ?? [])
       .filter((n) => isSection(n) && Number(n.attrs?.level) === 3)
       .map((n) => item(n, { parent: key }));

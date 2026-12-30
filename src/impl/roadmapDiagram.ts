@@ -1,4 +1,4 @@
-import { layoutDiagram } from "arrmatura-markdown";
+import { layoutDiagram, unescapeText } from "arrmatura-markdown";
 import type { XmlNode } from "ultimus";
 import type { TreeNode } from "../types";
 
@@ -106,7 +106,9 @@ export function roadmapDiagram(tree: TreeNode[] | null, read: Record<string, boo
   // The layout keeps no attribute of its own: hues go onto the compiled folders and panels, in source order.
   let group = 0;
   const nodes = panel.nodes?.map((item) =>
-    item.tag === "SVG.Group" ? withHue(item, panelHues[group++]) : withHue(item, nodeHues.get(String(item.attrs?.key)))
+    item.tag === "SVG.Group"
+      ? withHue(item, panelHues[group++])
+      : withHue(item, nodeHues.get(unescapeText(item.attrs?.key)))
   );
   // The layout sizes a panel to the columns in use: one side with no outer doc would pull the spine off centre.
   const [x, y, , h] = String(panel.attrs?.viewBox).split(" ");
