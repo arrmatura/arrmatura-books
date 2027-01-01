@@ -2,7 +2,7 @@
 <!DOCTYPE language>
 <!--
   The Eton notation (almaat's 01-eton/000-notation.md) for pandoc's highlighter, in the colours of the site's
-  ```eton fences (arrmatura-markdown's highlight): a "Name" head, the marks := :: -> ∵, brackets, other symbols,
+  ```eton fences (arrmatura-markdown's highlight): a "Name" head, the marks := :: ➔ ∵, brackets, other symbols,
   and a // comment.
 -->
 <language name="Eton" section="Scientific" version="1" kateversion="5.0" extensions="*.eton" license="MIT">
@@ -13,7 +13,7 @@
         <RangeDetect attribute="Head" context="#stay" char="&quot;" char1="&quot;" />
         <StringDetect attribute="Mark" context="#stay" String=":=" />
         <StringDetect attribute="Mark" context="#stay" String="::" />
-        <StringDetect attribute="Mark" context="#stay" String="-&gt;" />
+        <StringDetect attribute="Mark" context="#stay" String="➔" />
         <StringDetect attribute="Mark" context="#stay" String="∵" />
         <AnyChar attribute="Bracket" context="#stay" String="()[]{}" />
         <RegExpr attribute="Normal" context="#stay" String="[@⊤⊥]|[\p{L}\p{N}][\p{L}\p{N}\p{M}'₋₊]*(-\p{L}[\p{L}\p{N}]*)*" />
