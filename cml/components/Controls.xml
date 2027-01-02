@@ -7,5 +7,5 @@
   <IBtn icon="chevrons-down" size="sm" title="Expand all"
     click="-> @docs.expandAll()" disabled="{@docs.expandedAll}" />
   <IBtn icon="chevrons-up" size="sm" title="Collapse all"
-    click="-> @docs.collapseAll()" disabled="{!@docs.expandedAll AND !keysOf(@docs.opened).length}" />
+    click="-> @docs.collapseAll()" disabled="{!@docs.expandedAll AND !mapEntries(@docs.opened).length}" />
 </Component>
